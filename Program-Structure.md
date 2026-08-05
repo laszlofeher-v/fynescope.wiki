@@ -20,7 +20,7 @@ graph TD
 
     subgraph Control ["Business Logic (control)"]
         ScpDesc["Oscilloscope Descriptor"]
-        StateMachine["Stream & Block Mode State Machine"]
+        Scheduler["State Machine Scheduler"]
         SCPI["SCPI Interface"]
     end
 
@@ -49,7 +49,7 @@ graph TD
 The GUI is built using the Fyne toolkit. It defines the layout, panels, tabs (like Time Domain, FFT, Bode Plot), and custom interactive widgets. This layer translates user input into control commands and renders the active signal rasters.
 
 ### 2. Business Logic (`control`)
-The `control` package manages the state of the oscilloscope. It orchestrates the transitions between different data acquisition modes (like Block Mode and Stream Mode) and handles the application of digital filters and measurements.
+The `control` package manages the state of the oscilloscope. It utilizes a **State Machine Scheduler** (`scheduler.go`) that continuously loops through function-pointer-based states (such as `idle` or `prepare`). This scheduler safely orchestrates the transitions between different data acquisition modes (like Block Mode and Stream Mode) and handles the application of digital filters and measurements without blocking the main GUI thread.
 
 ### 3. Hardware Abstraction (`genericps`)
 The `genericps` package acts as a universal interface layer. It abstracts away the differences between specific PicoScope models, providing a single, unified Go API for the `control` layer to interact with.
@@ -65,15 +65,21 @@ The application utilizes Go build tags to control how it interacts with hardware
 flowchart LR
     Start([go build]) --> CheckTags{Build Tags?}
     
-    CheckTags -- "None (Default)" --> LinkDrivers[Link PicoScope C Drivers]
-    LinkDrivers --> NativeBuild[Native Hardware Executable]
+    CheckTags -- "None (Default)" --> LinkDrivers["Link PicoScope C Drivers"]
+    LinkDrivers --> NativeBuild["Native Hardware Executable"]
     
-    CheckTags -- "-tags=demo" --> ExcludeDrivers[Exclude C Drivers]
-    ExcludeDrivers --> DemoSimulator[Link Pure Go Demo Simulator]
-    DemoSimulator --> DemoBuild[Hardware-Free Executable]
+    CheckTags -- "-tags=demo" --> ExcludeDrivers["Exclude C Drivers"]
+    ExcludeDrivers --> DemoSimulator["Link Pure Go Demo Simulator"]
+    DemoSimulator --> DemoBuild["Hardware-Free Executable"]
     
-    CheckTags -- "-tags=sim" --> MockDrivers[Compile C-Level Mock Drivers]
-    MockDrivers --> SimBuild[C-Level Simulator Executable]
+    CheckTags -- "-tags=sim" --> MockDrivers["Compile C-Level Mock Drivers"]
+    MockDrivers --> SimBuild["C-Level Simulator Executable"]
+    
+    CheckTags -- "-tags=scpi" --> IncludeSCPI["Include SCPI Command Parser"]
+    IncludeSCPI --> SCPIBuild["Executable with External Generator Control"]
+    
+    CheckTags -- "-tags=web" --> IncludeWeb["Include Web Server Engine"]
+    IncludeWeb --> WebBuild["Executable with Web UI & Voice Control"]
 ```
 
 ### The `demo` Build Tag
@@ -95,3 +101,14 @@ When compiled with `-tags=sim`, the application uses a **C-level mock of the Pic
 When compiled with `-tags=emu`, the application attempts to map and translate API calls for various oscilloscope drivers (such as `ps2000`, `ps4000`, `ps5000`) down to the `ps2000a` SDK driver.
 - It intercepts CGo calls intended for other scope models and forwards them to `libps2000a`, effectively "emulating" the other SDKs via the `ps2000a` driver backend.
 - This allows developers to test the integration of other oscilloscope series by using a single driver (`ps2000a`), but may result in unpredictable behavior due to differences in driver constants, memory structures, and hardware capabilities.
+
+### The `scpi` Build Tag
+When compiled with `-tags=scpi`, the application includes the **SCPI Command Parser**.
+- This tag enables the `-extgen` flag, allowing the application to interface with and control external signal generators using Standard Commands for Programmable Instruments (SCPI).
+- If this tag is omitted, the SCPI parser and related logic are excluded from the binary, resulting in a slightly smaller executable size if external generator control is not needed.
+
+### The `web` Build Tag
+When compiled with `-tags=web`, the application includes an embedded **HTTPS Web Server Engine**.
+- This enables the `-webport` and `-webport-novoice` flags, which spin up a local web server providing an MJPEG video stream of the active graphical user interface.
+- It also optionally enables remote control of the oscilloscope via the **Web Speech API** (Voice Control).
+- If this tag is omitted, the web server dependencies and endpoints are mocked with simple stubs, ensuring the application can still compile smoothly without importing the HTTP-related packages.
