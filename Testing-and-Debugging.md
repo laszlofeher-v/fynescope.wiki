@@ -37,7 +37,7 @@ FUZZER_COMMIT_ID=$(git rev-parse HEAD) go test -v -tags=demo,testsw -run Test0 -
 ```
 
 > [!NOTE]
-> `Test0` and `Test1` are the specific fuzzer tests. If you omit the timeout flag, Go uses its default 10-minute timeout limit, which causes the test suite to safely skip the long-running fuzzer and only run the faster deterministic tests.
+> `Test0` and `Test1` are the specific fuzzer tests. The test suite enforces a strict **minimum time limit of 20 minutes** for the fuzzer. If you omit the timeout flag (Go defaults to 10 minutes) or provide a timeout of less than 20 minutes, the test suite will safely skip the long-running fuzzer and only run the faster deterministic tests.
 
 During the fuzzing process, a secondary **Fuzzer Status** window will track progress (uptime, remaining time, event counts, intercepted error logs).
 
