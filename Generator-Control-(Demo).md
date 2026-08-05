@@ -31,7 +31,7 @@ Enable automated frequency sweeping by selecting a Sweep mode:
 - **Δt (Dwell Time)**: The amount of time the generator stays at a specific frequency before stepping to the next one.
 
 ### PRBS Operation
-The generator supports a **PRBS** (Pseudo-Random Binary Sequence) operation mode. This replaces the standard waveform with a non-repeating digital bitstream generated using a high-speed SplitMix64 hash algorithm. This is extremely useful for testing eye diagrams and digital triggering.
+The generator supports a **PRBS** (Pseudo-Random Binary Sequence) operation mode. This replaces the standard waveform with a digital bitstream generated using a high-speed SplitMix64 hash algorithm.
 
 ### Trigger Calculation Mode
 In the demo generator panel, you can adjust the simulator's internal **Trigger Calc** mode:
