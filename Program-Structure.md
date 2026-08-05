@@ -50,7 +50,7 @@ graph TD
     Control --> Interface
     Interface --> Drivers
     Interface --> Simulator
-    Drivers --> Libps
+    Drivers --> LIBPS
     SCPI -. "SCPI Commands" .-> ExtGen
 ```
 
