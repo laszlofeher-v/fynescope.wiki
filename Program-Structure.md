@@ -21,7 +21,7 @@ graph TD
     subgraph Control ["Business Logic (control)"]
         ScpDesc["Oscilloscope Descriptor"]
         StateMachine["Stream & Block Mode State Machine"]
-        SCPI["SCPI Command Parser"]
+        SCPI["SCPI Interface"]
     end
 
     subgraph Interface ["Hardware Abstraction (genericps)"]
