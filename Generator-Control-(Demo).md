@@ -19,7 +19,7 @@ Check the **Digital** checkbox to unlock advanced features.
 
 ### Noise & Signal Integrity
 You can simulate real-world signal degradation directly from the generator:
-- **Noise**: Injects random Gaussian voltage noise into the signal (specified in mV).
+- **Noise**: Injects random voltage noise into the signal (specified in mV).
 - **Phase Noise**: Simulates clock jitter and phase instability by continuously varying the phase angle (specified in degrees).
 - **Rise/Fall Time**: For Square, RampUp, and RampDown waveforms, you can adjust the slew rate. This is specified as a percentage of the total wave period, allowing you to create trapezoidal waves instead of mathematically perfect infinite-bandwidth steps.
 
