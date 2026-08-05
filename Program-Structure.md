@@ -107,6 +107,7 @@ When compiled with `-tags=demo`, the application **omits all CGo hardware driver
 When compiled with `-tags=sim`, the application uses a **C-level mock of the PicoScope drivers**.
 - Instead of excluding the driver packages entirely (like `demo`), the `sim` tag replaces the C function calls with Go-exported C functions (`sim_c.go`, `sim_wrappers.go`).
 - This means the application still goes through the CGo boundary, but the API calls are intercepted and handled by a software simulator.
+- The software simulator is the same as in demo mode except the function generator.
 - This is useful for testing the exact driver integration layer and CGo boundaries without needing physical hardware, and is distinct from the pure-Go `demo` tag.
 
 ### The `emu` Build Tag (Experimental)
