@@ -22,7 +22,7 @@ Once the application is running, you can navigate between different visualizatio
 - [Virtual Channels](Virtual-Channels)
 - [Web Server & Voice Control](Web-Server-and-Voice-Control)
 - [Testing & Debugging](Testing-and-Debugging)
-- [Limitations] (Limitations)
+- [Limitations](Limitations)
 ## Demo Mode
 Don't have hardware yet? Fynescope features a **demo mode**, allowing you to explore the interface without physical hardware using the built-in software simulator.
 - [Demo](Demo-Mode)
