@@ -21,7 +21,7 @@ You can also specify the number of simulated channels (1 to 4) using the `-chcou
 ### 1. Per-Channel Signal Generators
 Unlike physical hardware which typically has a single signal generator, demo mode provides **independent signal generators for every active channel**.
 - Accessed via the **Gen** tab.
-- Supports Sine, Square, Triangle, PRBS (infinitely non-repeating), and more.
+- Supports Sine, Square, Triangle, PRBS, and more.
 - Allows injection of **Voltage Noise** and **Phase Noise** for signal integrity testing.
 - Allows phase shifting between channels to test quadrature signals or Lissajous figures in f(v) mode.
 - *(See the [Generator Control (Demo Mode)](Generator-Control-(Demo)) page for full details.)*
