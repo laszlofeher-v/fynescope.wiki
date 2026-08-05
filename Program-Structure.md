@@ -87,3 +87,11 @@ When compiled with `-tags=sim`, the application uses a **C-level mock of the Pic
 - Instead of excluding the driver packages entirely (like `demo`), the `sim` tag replaces the C function calls with Go-exported C functions (`sim_c.go`, `sim_wrappers.go`).
 - This means the application still goes through the CGo boundary, but the API calls are intercepted and handled by a software simulator.
 - This is useful for testing the exact driver integration layer and CGo boundaries without needing physical hardware, and is distinct from the pure-Go `demo` tag.
+
+### The `emu` Build Tag (Experimental)
+> [!WARNING]
+> The `emu` build tag is **highly experimental** and not officially supported. Use it at your own risk.
+
+When compiled with `-tags=emu`, the application attempts to map and translate API calls for various oscilloscope drivers (such as `ps2000`, `ps4000`, `ps5000`) down to the `ps2000a` SDK driver.
+- It intercepts CGo calls intended for other scope models and forwards them to `libps2000a`, effectively "emulating" the other SDKs via the `ps2000a` driver backend.
+- This allows developers to test the integration of other oscilloscope series by using a single driver (`ps2000a`), but may result in unpredictable behavior due to differences in driver constants, memory structures, and hardware capabilities.
