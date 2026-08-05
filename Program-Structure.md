@@ -34,8 +34,10 @@ graph TD
     end
 
     subgraph Simulator ["Simulation (demo)"]
+        Demo["Pure go simulator"]
         Demo["Demo Signal Generator"]
     end
+
 
     ExtGen["External Function Generator (Optional)"]
 
