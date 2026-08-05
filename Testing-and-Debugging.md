@@ -33,7 +33,7 @@ The top-level `fynescope` package tests include an automated UI fuzzer to ensure
 
 To run the automated UI test suite (e.g., `Test0`), you **must** provide the `FUZZER_COMMIT_ID` environment variable and specify an extended timeout (like `-timeout 105m`):
 ```bash
-FUZZER_COMMIT_ID=$(git rev-parse HEAD) go test -v -tags=demo,testsw -run Test0 -timeout 105m
+FUZZER_COMMIT_ID=$(git rev-parse HEAD) go test -v -tags=demo -run Test0 -timeout 105m
 ```
 
 > [!NOTE]
