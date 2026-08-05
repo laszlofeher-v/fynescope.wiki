@@ -42,6 +42,10 @@ graph TD
         DSG["Demo Signal Generator"]
     end
 
+    subgraph SimulatorC ["Simulation (C)"]
+        CS["C simulator"]
+    end
+
 
     ExtGen["External Function Generator (Optional)"]
 
@@ -51,6 +55,7 @@ graph TD
     Interface --> Drivers
     Interface --> Simulator
     Drivers --> LIBPS
+    Drivers --> SimulatorC
     SCPI -. "SCPI Commands" .-> ExtGen
 ```
 
