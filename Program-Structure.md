@@ -34,7 +34,7 @@ graph TD
     end
 
     subgraph Simulator ["Simulation (demo)"]
-        Simulator["Pure go simulator"]
+        PGS["Pure Go Simulator"]
         Demo["Demo Signal Generator"]
     end
 
