@@ -1,4 +1,3 @@
-Welcome to the fynescope wiki!
 Welcome to the **fynescope** wiki!
 
 `fynescope` is a prototype graphical user interface and control Linux application for PicoScope 2000A Series PC Oscilloscopes. It is written in Go and based on the Fyne widget toolkit and the PicoScope 2000A series SDK.
