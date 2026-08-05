@@ -37,12 +37,15 @@ graph TD
         Demo["Demo Signal Generator"]
     end
 
+    ExtGen["External Function Generator (Optional)"]
+
     Main --> GUI
     Main --> Control
     GUI --> Control
     Control --> Interface
     Interface --> Drivers
     Interface --> Demo
+    SCPI -. "SCPI Commands" .-> ExtGen
 ```
 
 ### 1. Presentation Layer (`gui`, `disp7`, `selectscroll`, etc.)
