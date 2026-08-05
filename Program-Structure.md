@@ -40,7 +40,6 @@ graph TD
     ExtGen["External Function Generator (Optional)"]
 
     Main --> GUI
-    Main --> Control
     GUI --> Control
     Control --> Interface
     Interface --> Drivers
