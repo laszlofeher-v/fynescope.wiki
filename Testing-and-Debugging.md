@@ -31,10 +31,13 @@ go test -tags=demo ./...
 
 The top-level `fynescope` package tests include an automated UI fuzzer to ensure application stability by simulating rapid, randomized user interactions.
 
-To run the automated UI test suite (e.g., `Test0`), you **must** provide the `FUZZER_COMMIT_ID` environment variable:
+To run the automated UI test suite (e.g., `Test0`), you **must** provide the `FUZZER_COMMIT_ID` environment variable and specify an extended timeout (like `-timeout 105m`):
 ```bash
 FUZZER_COMMIT_ID=$(git rev-parse HEAD) go test -v -tags=demo,testsw -run Test0 -timeout 105m
 ```
+
+> [!NOTE]
+> `Test0` and `Test1` are the specific fuzzer tests. If you omit the timeout flag, Go uses its default 10-minute timeout limit, which causes the test suite to safely skip the long-running fuzzer and only run the faster deterministic tests.
 
 During the fuzzing process, a secondary **Fuzzer Status** window will track progress (uptime, remaining time, event counts, intercepted error logs).
 
