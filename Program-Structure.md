@@ -35,7 +35,7 @@ graph TD
 
     subgraph Simulator ["Simulation (demo)"]
         PGS["Pure Go Simulator"]
-        Demo["Demo Signal Generator"]
+        DSG["Demo Signal Generator"]
     end
 
 
@@ -45,7 +45,7 @@ graph TD
     GUI --> Control
     Control --> Interface
     Interface --> Drivers
-    Interface --> Demo
+    Interface --> Simulator
     SCPI -. "SCPI Commands" .-> ExtGen
 ```
 
