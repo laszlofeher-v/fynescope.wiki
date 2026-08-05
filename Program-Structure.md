@@ -9,32 +9,32 @@ At a high level, the application separates the graphical user interface (GUI) fr
 ```mermaid
 graph TD
     subgraph App ["fynescope (Main Application)"]
-        Main[main.go - Entry Point]
+        Main["main.go - Entry Point"]
     end
 
     subgraph GUI ["Presentation Layer (gui)"]
-        ControlPanel[Control Panels & Tabs]
-        Rasters[f(t), f(f), f(v) Rasters]
-        Widgets[Custom Widgets: disp7, selectscroll, etc.]
+        ControlPanel["Control Panels & Tabs"]
+        Rasters["f(t), f(f), f(v) Rasters"]
+        Widgets["Custom Widgets: disp7, selectscroll, etc."]
     end
 
     subgraph Control ["Business Logic (control)"]
-        ScpDesc[Oscilloscope Descriptor]
-        StateMachine[Stream & Block Mode State Machine]
-        SCPI[SCPI Command Parser]
+        ScpDesc["Oscilloscope Descriptor"]
+        StateMachine["Stream & Block Mode State Machine"]
+        SCPI["SCPI Command Parser"]
     end
 
     subgraph Interface ["Hardware Abstraction (genericps)"]
-        GenericAPI[Generic PicoScope Interface]
+        GenericAPI["Generic PicoScope Interface"]
     end
 
     subgraph Drivers ["Driver Layer (ps2000a, etc.)"]
-        PS2000A[ps2000a CGo Wrapper]
-        OtherDrivers[ps3000a, ps4000a, etc.]
+        PS2000A["ps2000a CGo Wrapper"]
+        OtherDrivers["ps3000a, ps4000a, etc."]
     end
 
     subgraph Simulator ["Simulation (demo)"]
-        Demo[Demo Signal Generator]
+        Demo["Demo Signal Generator"]
     end
 
     Main --> GUI
