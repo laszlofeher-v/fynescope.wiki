@@ -56,6 +56,7 @@ graph TD
     Interface --> Simulator
     Drivers --> LIBPS
     Drivers --> SimulatorC
+    SimulatorC -. "CGO" .-> Simulator
     SCPI -. "SCPI Commands" .-> ExtGen
 ```
 
