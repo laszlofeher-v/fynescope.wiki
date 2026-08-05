@@ -11,8 +11,12 @@
 ## Mouse & Keyboard Interaction
 
 - **Play icon**: Left-click to start/stop the PicoScope hardware or simulator.
-- **Timebase Controls**: Left-click and drag or scroll on the timebase label to adjust. Click the magnifier icon to open the secondary **Time Zoom** window.
-- **Time Zoom Window**: Pan the main window by moving the time labels or clicking anywhere on the Time Zoom window.
+- **Timebase Controls**: Left-click and drag or scroll on the timebase label in the control panel to adjust the horizontal scale. Click the magnifier icon next to it to open the secondary **Time Zoom** window.
+- **Time Zoom**: The Time Zoom window captures a snapshot of the current timebase and displays it as an overview. When active:
+  - The main window acts as a magnified viewport into the Time Zoom snapshot.
+  - You can adjust the timebase in the main window to zoom in and out (the viewport box in the Time Zoom window will shrink and grow to reflect this). Note: You cannot zoom out beyond the original snapshot timebase while Time Zoom is active.
+  - To pan horizontally, click and drag the highlighted viewport box within the Time Zoom window, or simply click anywhere on the Time Zoom plot to instantly jump to that point in time.
+  - You can also click and drag the time labels within the Time Zoom window to pan the signal left and right.
 - **Channel Labels**: Click and drag or scroll on the labels (e.g., `chA`, `chB`) to adjust vertical offset. Right-click to reset offset to zero.
 - **Trigger**: Click and drag on the trigger position line to adjust. Use the scroll wheel on the trigger point to change hysteresis.
 - **Measurement Cursor**: Right-click on the plot to display the measurement cursor for physical and virtual channels. Hold **Shift + Right Click** to place a persistent reference point (showing ΔT, ΔV, ΔF). Press **Delete** while hovering to remove it.
