@@ -5,7 +5,7 @@
 ## Platform & Hardware
 
 - **Linux only**: CGo bindings to the PicoScope driver are Linux-specific. Windows and macOS are not supported.
-- **PicoScope 2000 Series only**: Tied to the `libps2000a` driver. Models requiring other drivers (like `libps2000` or PS3000-6000 series) are not fully supported by the primary frontend. *Note: Older models like the 2104, 2105, 2202, 2203, 2204, 2205, 2204A, and 2205A use the older `libps2000` library and are therefore NOT supported.*
+- **PicoScope 2000a Series only**: Tied to the `libps2000a` driver. Models requiring other drivers (like `libps2000` or PS3000-6000 series) are not fully supported by the primary frontend. *Note: Older models like the 2104, 2105, 2202, 2203, 2204, 2205, 2204A, and 2205A use the older `libps2000` library and are therefore NOT supported.*
 - **No MSO support**: Digital channels on Mixed-Signal Oscilloscope variants are not implemented.
 - **Single device only**: Using multiple PicoScope devices simultaneously is not supported.
 
