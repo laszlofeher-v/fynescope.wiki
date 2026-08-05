@@ -34,7 +34,8 @@ graph TD
     end
 
     subgraph Simulator ["Simulation (demo)"]
-        Demo["Demo Signal Generator"]
+        Simulator ["Pure-Go software simulator"]
+        Demo["software-simulated multi-channel signal generator"]
     end
 
     Main --> GUI
