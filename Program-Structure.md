@@ -33,6 +33,10 @@ graph TD
         OtherDrivers["ps3000a, ps4000a, etc."]
     end
 
+    subgraph LIBPS ["Libps (libps2000a, etc.)"]
+        USB["USB drivers"]
+    end
+
     subgraph Simulator ["Simulation (demo)"]
         PGS["Pure Go Simulator"]
         DSG["Demo Signal Generator"]
@@ -46,6 +50,7 @@ graph TD
     Control --> Interface
     Interface --> Drivers
     Interface --> Simulator
+    Drivers --> Libps
     SCPI -. "SCPI Commands" .-> ExtGen
 ```
 
