@@ -75,7 +75,7 @@ flowchart LR
     CheckTags -- "-tags=sim" --> MockDrivers["Compile C-Level Mock Drivers"]
     MockDrivers --> SimBuild["C-Level Simulator Executable"]
     
-    CheckTags -- "-tags=scpi" --> IncludeSCPI["Include SCPI Command Parser"]
+    CheckTags -- "-tags=scpi" --> IncludeSCPI["Include SCPI Interface"]
     IncludeSCPI --> SCPIBuild["Executable with External Generator Control"]
     
     CheckTags -- "-tags=web" --> IncludeWeb["Include Web Server Engine"]
@@ -103,7 +103,7 @@ When compiled with `-tags=emu`, the application attempts to map and translate AP
 - This allows developers to test the integration of other oscilloscope series by using a single driver (`ps2000a`), but may result in unpredictable behavior due to differences in driver constants, memory structures, and hardware capabilities.
 
 ### The `scpi` Build Tag
-When compiled with `-tags=scpi`, the application includes the **SCPI Command Parser**.
+When compiled with `-tags=scpi`, the application includes the **SCPI Interface**.
 - This tag enables the `-extgen` flag, allowing the application to interface with and control external signal generators using Standard Commands for Programmable Instruments (SCPI).
 - If this tag is omitted, the SCPI parser and related logic are excluded from the binary, resulting in a slightly smaller executable size if external generator control is not needed.
 
