@@ -33,3 +33,9 @@ Fynescope allows exporting the current visual state into images or animations vi
 - **Raster PNG Export ("R")**: Captures only the current active plot area (grids and labels) to a PNG file.
 - **Window PNG Export ("W")**: Captures the entire Fynescope application window, including control panels.
 - **Window GIF Recording ("GIF")**: Records the entire application window into an animated GIF at 10 frames per second, including the mouse cursor. Click the stop icon when finished.
+
+## Arbitrary Waveform Generator (AWG) Editor
+
+Accessible via the **Gen** tab, the AWG Editor allows you to create custom waveforms or import existing signals.
+- **Waveform Selection**: Choose from preset mathematical waveforms, load your **Last Waveform** (saved efficiently to a binary file), or dynamically load the visible on-screen buffer of any active channel for playback.
+- **Interactive Drawing**: Use **Free** mode to draw arbitrary shapes point-by-point, or **Line** mode to draw continuous line segments with real-time animated previews.
