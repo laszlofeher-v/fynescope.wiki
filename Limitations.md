@@ -4,8 +4,8 @@
 
 ## Platform & Hardware
 
-- **Linux only**: CGo bindings to the PicoScope driver are Linux-specific. Windows and macOS are not supported.
-- **PicoScope 2000a Series only**: Tied to the `libps2000a` driver. Models requiring other drivers (like `libps2000` or PS3000-6000 series) are not fully supported by the primary frontend. *Note: Older models like the 2104, 2105, 2202, 2203, 2204, 2205, 2204A, and 2205A use the older `libps2000` library and are therefore NOT supported.*
+- **Linux only by default**: The current CGo bindings and build setup to the PicoScope driver are Linux-specific. However, since Go, Fyne, and PicoScope drivers all have Windows equivalents, it is possible to build a Windows version of the application with some changes not covered by this project. MacOS is not supported.
+- **PicoScope 2000 Series only**: Tied to the `libps2000a` driver. Models requiring other drivers (like `libps2000` or PS3000-6000 series) are not fully supported by the primary frontend. *Note: Older models like the 2104, 2105, 2202, 2203, 2204, 2205, 2204A, and 2205A use the older `libps2000` library and are therefore NOT supported.*
 - **No MSO support**: Digital channels on Mixed-Signal Oscilloscope variants are not implemented.
 - **Single device only**: Using multiple PicoScope devices simultaneously is not supported.
 
@@ -44,7 +44,3 @@
 - **No waveform buffer/storage**: Capturing and navigating through a history of thousands of waveforms is not supported.
 - **No reference waveforms**: Storing and overlaying a previously captured waveform for comparison is not available.
 - **No waveform export/import**: Saving or loading waveforms from disk (e.g., `.psdata`, `.csv`) is not implemented.
-
-## Signal Generator
-
-- **No arbitrary waveform generator (AWG)**: Only standard built-in waveforms (Sine, Square, Triangle, DC, PRBS, etc.) are supported; importing custom waveforms from CSV or drawing them by hand is not available.
