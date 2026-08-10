@@ -23,6 +23,7 @@ Once the application is running, you can navigate between different visualizatio
 - [Testing & Debugging](Testing-and-Debugging)
 - [Limitations](Limitations)
 - [Program Structure](Program-Structure)
+- [Resolution Increase](Resolution-Increase)
 ## Demo Mode
 Don't have hardware yet? Fynescope features a **demo mode**, allowing you to explore the interface without physical hardware using the built-in software simulator.
 - [Demo](Demo-Mode)
