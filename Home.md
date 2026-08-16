@@ -13,17 +13,16 @@ Once the application is running, you can navigate between different visualizatio
 - **Gen / ExtGen**: Built-in AWG or external SCPI signal generator controls.
 - **Filters**: Built-in tabs for digital filters (FIR/IIR) with Zero Phase (FiltFilt) support, plus simple RLC filters in demo mode.
 - **Virtual Channels**: Computed channels derived from physical channel data using arbitrary math expressions.
+- **Decode**: Protocol decoding capabilities directly from the analog waveform data (e.g., UART, SPI).
 
 ## Navigation & Getting Around
 - [Getting Started](Getting-Started)
 - [Features and Controls](Features-and-Controls)
 - [Trigger Modes](Trigger-Modes)
+- [Protocol Decoding](Protocol-Decoding)
 - [Virtual Channels](Virtual-Channels)
 - [Web Server & Voice Control](Web-Server-and-Voice-Control)
 - [Testing & Debugging](Testing-and-Debugging)
-- [Limitations](Limitations)
-- [Program Structure](Program-Structure)
-- [Resolution Increase](Resolution-Increase)
+
 ## Demo Mode
 Don't have hardware yet? Fynescope features a **demo mode**, allowing you to explore the interface without physical hardware using the built-in software simulator.
-- [Demo](Demo-Mode)
