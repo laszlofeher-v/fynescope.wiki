@@ -7,6 +7,7 @@
 - **f(f)**: The frequency response analysis tab for generating Bode plots. Performs automated sweeps, plots amplitude response automatically for all channels, and optionally plots phase. Adjust FFT resolution using the **Cycles** control (default 20).
 - **f(v)**: X-Y plotting mode for Lissajous figures or phase relationships between channels.
 - **Filters**: Built-in tabs for simple RLC filters (demo mode only) and digital filters (FIR/IIR) with Zero Phase (FiltFilt) support to eliminate phase shifting.
+- **Decode**: Built-in protocol analyzer to decode UART and SPI signals directly from your captured analog data. See [Protocol Decoding](Protocol-Decoding) for more details.
 
 ## Mouse & Keyboard Interaction
 
@@ -39,3 +40,9 @@ Fynescope allows exporting the current visual state into images or animations vi
 Accessible via the **Gen** tab, the AWG Editor allows you to create custom waveforms or import existing signals.
 - **Waveform Selection**: Choose from preset mathematical waveforms, load your **Last Waveform** (saved efficiently to a binary file), or dynamically load the visible on-screen buffer of any active channel for playback.
 - **Interactive Drawing**: Use **Free** mode to draw arbitrary shapes point-by-point, or **Line** mode to draw continuous line segments with real-time animated previews.
+
+## Equivalent Time Sampling (ETS)
+
+Equivalent Time Sampling (ETS) allows you to capture high-frequency repetitive signals with an effective sample rate much higher than the oscilloscope's real-time hardware capabilities. 
+
+By accumulating samples across multiple trigger events and slightly shifting the sampling phase each time, ETS builds a highly detailed composite waveform. You can enable ETS mode from the main UI controls to enhance the temporal resolution of stable, repeating signals.
