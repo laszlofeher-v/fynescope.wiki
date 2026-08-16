@@ -3,7 +3,8 @@
 Fynescope features a powerful built-in **Demo Mode** that allows you to explore the application's interface, test complex triggers, and perform signal analysis entirely without physical PicoScope hardware.
 
 ## How to Run
-Demo mode is built into the application when compiled with the `demo` build tag.
+Any build of Fynescope can be run in demo mode. However, compiling specifically with the `demo` build tag results in a binary that completely drops any software and hardware PicoScope dependencies, making it strictly a standalone demo program.
+
 To start Fynescope in demo mode, run:
 ```bash
 ./fynescope -demo
