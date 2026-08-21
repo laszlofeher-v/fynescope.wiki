@@ -70,7 +70,7 @@ To run purely in demo mode:
 | Flag | Default | Description |
 |------|---------|-------------|
 | `-demo` | `false` | Run in pure-Go demo mode (no hardware required) |
-| `-sim` | `false` | Run in C-level simulator mode (only available with `demo` tag) |
+| `-sim` | `false` | Run in C-level simulator mode |
 | `-screensize` | `1920x1080` | Set the screen size scaling (e.g., `1920x1080`, `1366x768`) |
 | `-chcount=N` | `2` | Number of channels to simulate (demo only, 1–4) |
 | `-extgen` | `false` | Enable external SCPI signal generator tab (requires `scpi` build tag) |
