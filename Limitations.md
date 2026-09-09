@@ -1,11 +1,11 @@
 # Limitations
 
-`fynescope` is a focused, early-stage project. It is tested only on Ubuntu 24.04 using a PicoScope 2407B. Compared to the official [PicoScope 7](https://www.picotech.com/oscilloscope/2000/picoscope-2000-overview) software, the following features are **not** implemented. This list is not exhaustive — other differences may exist.
+`fynescope` is a focused, early-stage project. It is tested on **Ubuntu 24.04** and **Windows 10/11** using a PicoScope 2407B. Compared to the official [PicoScope 7](https://www.picotech.com/oscilloscope/2000/picoscope-2000-overview) software, the following features are **not** implemented. This list is not exhaustive — other differences may exist.
 
 ## Platform & Hardware
 
-- **Linux only by default**: The current CGo bindings and build setup to the PicoScope driver are Linux-specific. However, since Go, Fyne, and PicoScope drivers all have Windows and macOS equivalents, it is possible to build for these platforms with some changes not covered by this project. WSL 2 can also be an alternative on Windows.
-- **PicoScope 2000 Series only**: Tied to the `libps2000a` driver. Models requiring other drivers (like `libps2000` or PS3000-6000 series) are not fully supported by the primary frontend. *Note: Older models like the 2104, 2105, 2202, 2203, 2204, 2205, 2204A, and 2205A use the older `libps2000` library and are therefore NOT supported.*
+- **No macOS hardware support**: While the pure-Go UI can be built on macOS using the `-tags=demo` flag, native hardware communication via the PicoScope SDK is currently only implemented and tested on **Windows and Linux**.
+- **PicoScope 2000 Series only**: Tied to the `libps2000a` driver. Models requiring other drivers (like `libps2000` or PS3000-6000 series) are not supported by the primary frontend. *Note: Older models like the 2104, 2105, 2202, 2203, 2204, 2205, 2204A, and 2205A use the older `libps2000` library and are therefore NOT supported.*
 - **No MSO support**: Digital channels on Mixed-Signal Oscilloscope variants are not implemented.
 - **Single device only**: Using multiple PicoScope devices simultaneously is not supported.
 
@@ -32,12 +32,11 @@
 
 ## Triggering
 
-- **No dropout / runt triggers**: Edge (Simple, Advanced), Window (with directional control: Enter/Exit/Any), Interval (Pulse Width filtering), and experimental multi-channel Complex triggering are fully implemented. Other advanced hardware modes such as dropout, runt, and logic triggers are not currently implemented.
-- **Complex trigger is experimental**: See the [Trigger Modes](Trigger-Modes) section for details and known limitations.
+- **Complex trigger is experimental**: See the [Trigger Modes](Trigger-Modes) section for details and known limitations. All other trigger modes (Edge, Window, Interval, Logic, Dropout, etc.) are fully implemented.
 
 ## Protocol & Digital
 
-- **No serial bus decoding**: Protocol analysis (UART, SPI, I²C, CAN, and the 39+ decoders in PicoScope 7) is not available.
+- **Limited serial bus decoding**: UART and SPI protocol analysis are implemented. Other decoders (I²C, CAN, and the remaining decoders in PicoScope 7) are not yet available.
 
 ## Waveform Management
 
