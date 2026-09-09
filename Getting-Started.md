@@ -57,10 +57,10 @@ The recommended toolchain on Windows is GCC via [MSYS2](https://www.msys2.org/).
    pacman -Su
    ```
 
-3. Install the 64-bit GCC toolchain:
+3. Install the 64-bit GCC toolchain, `pkgconf`, and `libusb`:
 
    ```bash
-   pacman -S mingw-w64-x86_64-gcc
+   pacman -S mingw-w64-x86_64-gcc mingw-w64-x86_64-pkgconf mingw-w64-x86_64-libusb
    ```
 
 4. Add the MinGW `bin` directory to your Windows **system `PATH`**.  
@@ -266,6 +266,6 @@ Adjust the scale of the entire application (fonts, icons, padding) using the `FY
 
 | OS / Shell | Command |
 |------------|---------|
-| **Linux** | `FYNE_SCALE=1.5 ./fynescope` |
+| **Linux / macOS** | `FYNE_SCALE=1.5 ./fynescope` |
 | **Windows (Command Prompt)** | `set FYNE_SCALE=1.5 && fynescope.exe` |
 
