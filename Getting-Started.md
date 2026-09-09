@@ -266,6 +266,6 @@ Adjust the scale of the entire application (fonts, icons, padding) using the `FY
 
 | OS / Shell | Command |
 |------------|---------|
-| **Linux / macOS** | `FYNE_SCALE=1.5 ./fynescope` |
+| **Linux** | `FYNE_SCALE=1.5 ./fynescope` |
 | **Windows (Command Prompt)** | `set FYNE_SCALE=1.5 && fynescope.exe` |
 
