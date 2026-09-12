@@ -243,6 +243,160 @@ go test -v ./...
 
 ---
 
+## Building for Raspberry Pi (Linux)
+
+Tested on Raspberry Pi OS (64-bit / Bookworm). Building natively on a Raspberry Pi 4 or 5 is recommended.
+
+### 1. Prerequisites
+
+**Go (1.27 or later):**  
+Raspberry Pi OS default package repositories may provide an older Go release. It is recommended to install the official ARM64 binary:
+
+```bash
+# Check architecture (should be aarch64 / arm64)
+uname -m
+
+# Download and install Go for ARM64
+wget https://go.dev/dl/go1.27.1.linux-arm64.tar.gz
+sudo rm -rf /usr/local/go && sudo tar -C /usr/local -xzf go1.27.1.linux-arm64.tar.gz
+export PATH=$PATH:/usr/local/go/bin
+```
+
+Add `export PATH=$PATH:/usr/local/go/bin` to your `~/.bashrc` or `~/.profile` to make it permanent.
+
+**System libraries for Fyne and OpenGL:**  
+Install the C compiler, pkg-config, OpenGL/Mesa development files, and X11/Wayland libraries:
+
+```bash
+sudo apt-get update && sudo apt-get install -y \
+  gcc pkg-config git \
+  libgl1-mesa-dev xorg-dev libxrandr-dev libxcursor-dev \
+  libxinerama-dev libxi-dev libwayland-dev libxkbcommon-dev
+```
+
+**USB support** (required for PicoScope hardware and external SCPI generators):
+
+```bash
+sudo apt-get install -y libusb-1.0-0-dev
+```
+
+### 2. Install PicoScope Drivers (Hardware Mode)
+
+> **Skip this step** if you only want to build in demo mode (`-tags=demo`).
+
+1. Verify your OS architecture:
+   ```bash
+   dpkg --print-architecture
+   ```
+2. Visit the [Pico Technology Linux downloads page](https://www.picotech.com/downloads/linux) and download the matching `.deb` driver packages for your architecture (`arm64` or `armhf`), e.g., `libps2000a`.
+3. Install the downloaded package:
+   ```bash
+   sudo dpkg -i <package-name>.deb
+   sudo apt-get install -f
+   ```
+
+### 3. Clone and Download Dependencies
+
+```bash
+git clone https://github.com/laszlofeher-v/fynescope.git
+cd fynescope
+go mod tidy
+```
+
+### 4. Build
+
+| Target | Command |
+|--------|---------|
+| Demo mode (no hardware/drivers required) | `go build -tags=demo -o fynescope .` |
+| Hardware & SCPI generator support | `go build -tags=scpi -o fynescope .` |
+| C-level simulator | `go build -tags=sim -o fynescope .` |
+| Embed version and build date | `go build -ldflags="-X main.GitUUID=$(git rev-parse --short HEAD) -X main.BuildDate=$(date +%Y-%m-%d)" -o fynescope .` |
+
+### 5. Running and Display Settings
+
+Launch the binary inside an active desktop session (X11 or Wayland):
+
+```bash
+# Run demo mode
+./fynescope -demo
+
+# Run with connected PicoScope hardware
+./fynescope
+```
+
+> **Touchscreen & Small Displays:** If running on a 7" or small LCD/touchscreen (e.g. 800×480 or 1024×600), scale the interface using the `FYNE_SCALE` environment variable and `-screensize` flag:
+> ```bash
+> FYNE_SCALE=0.8 ./fynescope -screensize=1024x600 -demo
+> ```
+
+### 6. Cross-Compiling from PC (Optional)
+
+`fyne-cross` uses containers to package cross-compilers and target graphics libraries. It requires **Docker** or **Podman** installed and running on your host PC.
+
+#### Step 1: Install and configure Docker
+
+```bash
+# Install Docker
+sudo apt update
+sudo apt install -y docker.io
+
+# Enable and start the Docker service
+sudo systemctl enable --now docker
+
+# Add your user to the docker group so sudo is not required
+sudo usermod -aG docker $USER
+
+# Reload group membership in current shell
+newgrp docker
+```
+
+*(On Windows or macOS, install and launch Docker Desktop or Podman Desktop instead).*
+
+#### Step 2: Verify Docker access
+
+Verify that Docker works without `sudo`:
+
+```bash
+docker ps
+```
+
+> **Note:** If you see `permission denied while trying to connect to the docker API at unix:///var/run/docker.sock`, ensure you have run `newgrp docker` or logged out and back in.
+
+#### Step 3: Cross-compile with `fyne-cross`
+
+```bash
+# Install fyne-cross (once)
+go install github.com/fyne-io/fyne-cross@latest
+
+# Build for Raspberry Pi 64-bit (ARM64)
+fyne-cross linux -arch=arm64 -tags=demo
+```
+
+If using Podman instead of Docker, specify `--engine=podman`:
+
+```bash
+fyne-cross linux -arch=arm64 -tags=demo --engine=podman
+```
+
+The compiled binary will be placed at:
+
+```
+fyne-cross/bin/linux-arm64/fynescope
+```
+
+#### Step 4: Copy to Raspberry Pi
+
+Transfer the compiled binary to your Pi:
+
+```bash
+scp fyne-cross/bin/linux-arm64/fynescope pi@<pi-ip-address>:~/
+```
+
+> **Don't want to use Docker/containers?**  
+> Simply build natively on the Raspberry Pi itself as described in steps 1–4 above. Native builds only require standard `apt` packages and `go build`, with no containers needed.
+
+---
+
 ## Usage
 
 ### Command-Line Flags
