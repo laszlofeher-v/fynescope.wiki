@@ -1,61 +1,92 @@
 # Testing and Debugging
 
-`fynescope` includes built-in tools for debugging and performance analysis.
+`fynescope` includes a comprehensive automated test suite, CPU profiling tools, verbosity logging flags, and an automated UI fuzz testing engine to verify stability across diverse operating systems and hardware configurations.
 
-## Logging
+---
 
-Adjust the application's log verbosity using the `-loglevel` flag. Available levels: `debug`, `info`, `warning`, `error`. Default is `warning`.
+## Logging & Verbosity
+
+Adjust application log verbosity at launch using the `-loglevel` command-line flag.
+- **Available Levels**: `debug`, `info`, `warning`, `error` (default: `warning`).
+
 ```bash
 ./fynescope -loglevel=debug
 ```
-*For developers, targeted debugging of specific source files can be enabled by modifying the `debugOn` map in `main.go`.*
+
+*For developers, file-level debug filters can be toggled by adjusting the `debugOn` map in `main.go`.*
+
+---
 
 ## CPU Profiling
 
-To analyze performance, enable CPU profiling using the `-profile` flag. This generates a `fynescope_0.prof` file:
+To identify performance bottlenecks or analyze memory allocations, enable profiling via `-profile=true`:
+
 ```bash
-./fynescope -profile=true
+# Launch with profiling enabled
+./fynescope -demo -profile=true
+
+# Analyze the generated profile using pprof
 go tool pprof fynescope fynescope_0.prof
 ```
 
+---
+
 ## Running Unit Tests
 
-Unit tests are conducted strictly using the built-in software simulator (no hardware required).
+All unit tests run entirely using the built-in software simulator and mock drivers. Physical PicoScope hardware is **never required** to run tests.
 
-Run all tests:
 ```bash
+# Run all unit tests across all packages
 go test -tags=demo ./...
+
+# Run tests with verbose output and coverage
+go test -v -tags=demo -cover ./...
 ```
 
-## Automated UI Fuzzing (Random Testing)
+---
 
-The top-level `fynescope` package tests include an automated UI fuzzer to ensure application stability by simulating rapid, randomized user interactions.
+## Automated UI Fuzzing (Random Stress Testing)
 
-To run the automated UI test suite (e.g., `Test0`), you **must** provide the `FUZZER_COMMIT_ID` environment variable and specify an extended timeout (like `-timeout 105m`):
+The top-level `fynescope` package includes a randomized UI fuzzing engine (`Test0` and `Test1`) that simulates rapid, non-deterministic user interactions (clicks, drags, tab switches, scale adjustments, and window resizing) to uncover race conditions, memory leaks, and UI thread deadlocks.
+
+### Dynamic Sleep-Time Calibration
+To ensure predictable fuzz testing across diverse hardware (from resource-constrained Raspberry Pi SBCs to multi-core workstations), the fuzzer features **automatic benchmark calibration**:
+- Prior to launching UI events, a baseline CPU performance benchmark measures host execution speed.
+- The fuzzer dynamically scales event sleep intervals and synchronization delays to match host processing capabilities, preventing event queue overflow while maintaining maximum test throughput.
+
+### Running the Fuzzer
+To prevent accidental execution during standard continuous integration runs, the fuzzer requires the `FUZZER_COMMIT_ID` environment variable and an explicit timeout:
+
 ```bash
 FUZZER_COMMIT_ID=$(git rev-parse HEAD) go test -v -tags=demo -run Test0 -timeout 105m
 ```
 
 > [!NOTE]
-> `Test0` and `Test1` are the specific fuzzer tests. The test suite enforces a strict **minimum time limit of 20 minutes** for the fuzzer. If you omit the timeout flag (Go defaults to 10 minutes) or provide a timeout of less than 20 minutes, the test suite will safely skip the long-running fuzzer and only run the faster deterministic tests.
+> The test suite enforces a strict **minimum duration limit of 20 minutes** for fuzzer tests. If the `-timeout` flag is omitted or set to less than 20 minutes, the test suite will safely skip the long-running fuzzer and execute only the deterministic tests.
 
-During the fuzzing process, a secondary **Fuzzer Status** window will track progress (uptime, remaining time, event counts, intercepted error logs).
+### Fuzzer Artifacts & Status Window
+- **Live Status Window**: During execution, a dedicated status window displays elapsed time, remaining duration, total events dispatched, and error count.
+- **Automated Tarball Reports**: When the fuzzer finishes (or encounters an assertion failure), the run log, active YAML settings, and environment metadata are automatically bundled into a compressed archive:
+  ```text
+  fuzzer_report_YYYYMMDDHHMM.tar.gz
+  ```
 
-Upon completion, logs and active settings are saved to a timestamped log file and `.yaml` settings file, which are automatically compressed into a single tarball (`fuzzer_report_YYYYMMDDHHMM.tar.gz`) for easy debugging.
+---
 
 ## Test Coverage by Package
 
-| Package | What is tested |
+| Package | Key Features Tested |
 |---|---|
-| `control/` | Channel state machine, screen time and ETS timing, interpolation modes, stream mode transitions, built-in generator state |
-| `control/scpi/` | SCPI command builder and parser |
-| `gui/` | Modular graphical interface components (panels, drawers, tabs), time zoom logic, FIR/IIR digital filter application, frequency conversion helpers, Bode sweep raster logic |
-| `demo/` | Simulator waveform generation, RLC filter simulation |
-| `genericps/` | Generic PicoScope device interface and open/close lifecycle |
-| `settings/` | Settings save/load, checksum validation |
-| `disp7/` | 7-segment display widget: value setting, digit editing, keyboard/mouse/scroll interaction |
-| `checkcolorpick/` | Color-picker checkbox widget interaction and rendering |
-| `tastybutton/` | Custom button widget mouse states and rendering |
-| `selectscroll/` | Scrollable selector widget option parsing and scrolling |
-| `sliderscroll/` | Scrollable slider widget |
-| `fynescope` / `main` | Top-level application integration smoke tests |
+| `control/` | State machine scheduler, digital trigger monitoring, trigger condition qualification, sample count clamping, timing conversions, generator states |
+| `control/scpi/` | SCPI command builder, response parsing, and error handling |
+| `gui/` | Interactive panels, rasters (`f(t)`, `FFT`, `f(f)`, `f(v)`), digital MSO raster, digital port panel & threshold levels, Time Zoom logic, FIR/IIR filters, Bode sweeps |
+| `gui/api_test.go` | HTTPS REST API endpoints, JSON serialization, CSV formatting, authorization schemes, and command execution |
+| `demo/` | Multi-channel analog signal synthesis, digital port bitstream generation, noise models, RLC circuit simulation |
+| `genericps/` | Hardware abstraction interface, enum conversions, device enumeration, and variant info handling |
+| `settings/` | Persistent YAML configuration save/load, schema migration, and checksum validation |
+| `disp7/` & `disp16` | 7-segment and 16-segment custom display widgets: digit hover, keyboard entry, mouse scroll incrementation |
+| `checkcolorpick/` | Custom color-picker checkbox widget interaction and canvas rendering |
+| `tastybutton/` | Custom button states (hover, pressed, disabled) and vector drawing |
+| `selectscroll/` | Custom scrollable dropdown selector widget |
+| `sliderscroll/` | Custom scrollable slider widget |
+| `fynescope` / `main` | Top-level integration tests, flag parsing, and UI fuzzer |

@@ -1,36 +1,131 @@
 # Trigger Modes
 
-Fynescope supports multiple advanced triggering pipelines for precise signal capturing.
+Fynescope provides a comprehensive hardware-accelerated triggering architecture utilizing the PicoScope 2000A/MSO trigger pipelines (and high-fidelity simulation in Demo Mode). This guide covers every trigger type, qualification conditions, MSO digital triggers, and operational modes.
 
-## Simple Trigger
-The standard single-channel edge trigger. Select **Simple** to use basic rising or falling edge detection with a configurable threshold and auto-trigger fallback.
+---
 
-## Advanced Trigger
-Uses the PicoScope API's unified pipeline for the primary trigger channel. Exposes configurable hysteresis alongside the threshold for standard **Level** triggering (edge detection).
+## Trigger Types Overview
 
-## Window Trigger
-Triggers when a signal enters, exits, or crosses a specified voltage window defined by upper and lower thresholds. This mode provides interactive boundaries directly on the f(t) plot.
+Select the active trigger type from the **Type** dropdown in the right-hand **Time Division** panel.
 
-## Interval Trigger
-A time-based qualifier that triggers when the interval between two consecutive edges of the *same* polarity meets specific timing constraints: **Less Than**, **Greater Than**, **In Range**, or **Out Of Range**. The hardware evaluates both voltage threshold and time duration simultaneously.
+| Trigger Type | Detection Mechanism | Primary Applications |
+|---|---|---|
+| **Simple** | Single-channel edge threshold crossing | General-purpose waveform synchronization |
+| **Advanced** | Edge trigger with dual-sided hysteresis | Noisy signals, eliminating false trigger re-arms |
+| **Window** | Voltage threshold window (entering/exiting) | Level-sensitive bounds checking, power supply monitoring |
+| **Interval** | Time elapsed between consecutive edges of the *same* polarity | Clock jitter, frequency drift, period violations |
+| **Pulse Width** | Time elapsed between consecutive edges of *opposite* polarity | Glitch capture, runt pulses, PWM duty violations |
+| **Window Pulse Width** | Pulse duration qualifier constrained within a voltage window | Signals with multi-level transitions or DC offset drifts |
+| **Dropout** | Signal ceases transitioning and remains static beyond a timeout | Clock failure detection, dead-bus watchdog, missing pulses |
+| **Window Dropout** | Signal remains inside or outside a voltage window beyond a timeout | Power rail brownouts, stuck logic levels |
+| **Runt** | Pulse crosses one threshold but fails to reach the second | Logic contention, reflections, insufficient drive strength |
+| **Rise/Fall Time** | Transition time between lower and upper thresholds (slew rate) | Slew rate violations, capacitive bus overload |
+| **Digital (MSO)** | Pattern and edge triggering across 16 digital channels (D0–D15) | Logic analyzer triggering, state machine debugging |
+| **Complex** *(Exp.)* | Multi-channel boolean AND logic across analog channels | Multi-signal state conditions |
 
-## Pulse Width Trigger
-A time-based qualifier that triggers when a pulse (the duration between two consecutive edges of *opposite* polarity) meets specific timing constraints.
+---
 
-## Complex Trigger ⚠️ Experimental
+## Detailed Trigger Descriptions
 
-Complex triggering allows you to define trigger conditions across **multiple channels simultaneously**, using AND logic. 
+### 1. Simple Trigger
+The standard single-channel edge trigger.
+- **Threshold**: Voltage level (in mV) that the signal must cross.
+- **Direction**: Rising or Falling.
+- **Auto-Trigger Timeout**: Automatically triggers if no event occurs within 1000 ms, ensuring continuous display update even when disconnected.
 
-### Enabling Complex Trigger
-Check the **Cmpx** checkbox in the main trigger control panel. A condition dropdown will appear in each active channel's control panel.
+### 2. Advanced Trigger
+Utilizes the PicoSDK unified hardware trigger pipeline for the primary trigger channel.
+- **Hysteresis**: Adds a configurable noise-rejection band (in mV) around the trigger threshold.
+- **Operation**: The signal must traverse completely across the hysteresis band before the trigger can re-arm, preventing noise from generating spurious triggers on slow edges.
 
-### Per-Channel Configuration
-- **Condition**: `Don't Care` / `True` / `False` — whether this channel must participate.
-- **Direction & Windows**: Standard settings (Direction, Threshold, Hysteresis) are used. Complex **Window** triggering is supported concurrently across channels.
+### 3. Window Trigger
+Triggers based on whether a signal crosses, enters, or exits a defined voltage window bounded by an **Upper Threshold** and a **Lower Threshold**.
+- **Interactive Boundaries**: On the `f(t)` plot, two horizontal trigger lines mark the window boundaries. You can click and drag either line to adjust voltage levels interactively.
+- **Threshold Modes**:
+  - **Inside / Entering**: Triggers when the waveform enters the window.
+  - **Outside / Exiting**: Triggers when the waveform departs the window.
 
-You can **click and drag** the visual trigger point indicators on the f(t) plot to adjust the upper/lower thresholds and their hysteresis boundaries directly on the screen.
+### 4. Interval Trigger
+Measures the time between two consecutive edges of the **same polarity** (e.g., rising edge to rising edge) and triggers if the measured period matches a qualification condition:
+- **Conditions**:
+  - **Less Than (`<`)**: Triggers if the period is shorter than the threshold (frequency too high).
+  - **Greater Than (`>`)**: Triggers if the period is longer than the threshold (frequency too low).
+  - **In Range (`[t1, t2]`)**: Triggers if the period falls between lower and upper bounds.
+  - **Out Of Range**: Triggers if the period falls outside the specified time window.
+- **Time Inputs**: Configured using high-precision 7-segment digital displays.
 
-### Trigger Logic
-A trigger fires only when **all** channels with a `True` condition simultaneously satisfy their edge/level requirement (AND logic). Channels set to `Don't Care` are ignored.
+### 5. Pulse Width Trigger
+Measures the duration of a pulse — the time between two consecutive edges of **opposite polarity** (e.g., rising edge to falling edge for a positive pulse).
+- **Polarity**: Positive pulse or Negative pulse.
+- **Time Conditions**: `Less Than`, `Greater Than`, `In Range`, or `Out Of Range`.
+- **Primary Use**: Detecting runt pulses, unexpected glitches, or pulses exceeding maximum allowable widths in PWM circuits.
 
-*Note: Complex trigger is under active development and hardware validation with real PicoScope units is ongoing.*
+### 6. Window Pulse Width Trigger
+Combines Window triggering with Pulse Width timing constraints.
+- The signal must remain inside (or outside) the dual-threshold voltage window for a specified duration before transitioning out.
+- Prevents false pulse-width triggers caused by ground bounce or baseline voltage wander.
+
+### 7. Dropout Trigger
+Detects when a signal stops transitioning.
+- **How it Works**: A continuous watchdog timer resets on every valid edge. If the signal remains at its current state without transitioning for longer than the specified **Dropout Time**, the trigger fires.
+- **Direction**:
+  - **High Dropout**: Fires if the signal stays High longer than the timeout.
+  - **Low Dropout**: Fires if the signal stays Low longer than the timeout.
+  - **Either**: Fires if the signal stays at either level without toggling.
+
+### 8. Window Dropout Trigger
+Detects when a signal enters or exits a voltage window and remains static inside or outside that window for longer than the dropout timeout.
+- Essential for monitoring power rails to detect brownout conditions or latch-up events where a rail drops into an invalid logic threshold zone and stalls.
+
+### 9. Runt Trigger
+Detects logic signals that begin a transition but fail to reach the full legal logic level before returning.
+- **Operation**: Defined by an Upper Threshold and a Lower Threshold.
+- A **Positive Runt** crosses the Lower Threshold rising, but fails to reach the Upper Threshold before falling back below the Lower Threshold.
+- A **Negative Runt** crosses the Upper Threshold falling, but fails to reach the Lower Threshold before rising back above the Upper Threshold.
+- Can be qualified with time duration bounds (e.g., runts narrower than a specific limit).
+
+### 10. Rise/Fall Time (Slew Rate) Trigger
+Measures the transition time required for a waveform to traverse between the Lower Threshold and the Upper Threshold.
+- **Rise Time Mode**: Measures time from Lower Threshold to Upper Threshold.
+- **Fall Time Mode**: Measures time from Upper Threshold to Lower Threshold.
+- **Conditions**: Triggers if the transition duration is **Slower Than** a limit (excessive capacitance/weak drive) or **Faster Than** a limit (potential EMI/ringing).
+
+---
+
+## Mixed-Signal (MSO) Digital Triggering
+
+When using a Mixed-Signal Oscilloscope (e.g., PicoScope 2206B MSO) or running in Demo Mode, Fynescope provides 16 digital trigger inputs (`D0`–`D15`).
+
+### Channel Direction States
+Navigate to the **Digital** panel. Each digital channel row includes a direction dropdown with 5 state options:
+- **`X` (Don't Care)**: Channel state is ignored during trigger evaluation.
+- **`L` (Low)**: Channel must be at a logic low level (below the port threshold).
+- **`H` (High)**: Channel must be at a logic high level (above the port threshold).
+- **`R` (Rising Edge)**: Channel must transition from Low to High.
+- **`F` (Falling Edge)**: Channel must transition from High to Low.
+
+### Digital Logic Combination (AND / OR)
+- Select the combination operand using the **Logic Operand** dropdown:
+  - **AND**: All active digital channel conditions must be satisfied simultaneously (e.g., D0 is High AND D1 is High AND D2 has a Rising edge).
+  - **OR**: Any one of the active conditions triggers the event.
+
+### Digital & Analog Interaction
+Digital trigger patterns can be logically combined with analog channel triggers via the internal `DigitalAnalogOperand`. When enabled, the scope can require both a specific digital bus state AND an analog threshold condition before firing.
+
+---
+
+## Equivalent Time Sampling (ETS) Mode
+
+When **ETS** mode is selected:
+- The oscilloscope accumulates samples across hundreds of successive trigger sweeps, interleaving samples to reconstruct repetitive signals with effective sampling rates up to 10–20 GS/s.
+- **Trigger Restrictions**: In ETS mode, the trigger type is strictly locked to **Simple** or **Advanced** edge triggering. Timing-qualified and window triggers are disabled, as ETS requires deterministic, phase-coherent edge alignment.
+
+---
+
+## Complex Multi-Channel Trigger ⚠️ (Experimental)
+
+Complex triggering allows defining simultaneous conditions across multiple physical analog channels using AND logic.
+- **Enabling**: Check the **Cmpx** checkbox in the trigger panel.
+- **Channel Conditions**: In each channel's drawer, select `Don't Care`, `True`, or `False`.
+- **Evaluation**: The trigger fires only when all channels marked `True` simultaneously satisfy their independent threshold and direction requirements.
+- *(Hardware validation on real PicoScope units is ongoing).*

@@ -1,45 +1,73 @@
 # Limitations
 
-`fynescope` is a focused, early-stage project. It is tested on **Ubuntu 24.04** and **Windows 10/11** using a PicoScope 2407B. Compared to the official [PicoScope 7](https://www.picotech.com/oscilloscope/2000/picoscope-2000-overview) software, the following features are **not** implemented. This list is not exhaustive — other differences may exist.
+`fynescope` is a focused, open-source PC oscilloscope interface designed specifically for the PicoScope 2000A and 2000A MSO Series. It is developed and tested on **Ubuntu 24.04** and **Windows 10/11** using physical hardware (such as the PicoScope 2407B and 2206B MSO).
+
+Compared to Pico Technology's official [PicoScope 7](https://www.picotech.com/oscilloscope/2000/picoscope-2000-overview) software suite, this page outlines current operational boundaries, intentional architectural trade-offs, and features that are not yet implemented.
+
+---
 
 ## Platform & Hardware
 
-- **No macOS hardware support**: While the pure-Go UI can be built on macOS using the `-tags=demo` flag, native hardware communication via the PicoScope SDK is currently only implemented and tested on **Windows and Linux**.
-- **PicoScope 2000 Series only**: Tied to the `libps2000a` driver. Models requiring other drivers (like `libps2000` or PS3000-6000 series) are not supported by the primary frontend. *Note: Older models like the 2104, 2105, 2202, 2203, 2204, 2205, 2204A, and 2205A use the older `libps2000` library and are therefore NOT supported.*
-- **No MSO support**: Digital channels on Mixed-Signal Oscilloscope variants are not implemented.
-- **Single device only**: Using multiple PicoScope devices simultaneously is not supported.
+- **PicoScope 2000A & 2000A MSO Series Only**: Hardware communication interfaces specifically with the `libps2000a` C SDK.
+  - **Supported Models**: 2206B, 2206B MSO, 2207B, 2208B, 2405A, 2406B, 2407B, 2408B, and other 2000A/B/MSO variants.
+  - **Unsupported Models**: Older 2000-series models (such as the 2104, 2105, 2202, 2203, 2204, 2205, 2204A, and 2205A) rely on the legacy `libps2000` driver and are **not** supported. Devices requiring `libps3000a`, `libps4000a`, `libps5000a`, or `libps6000a` are likewise not supported by the native hardware backend.
+- **Mixed-Signal (MSO) Capabilities**:
+  - Digital channels (D0–D15) are supported on MSO variants (e.g., 2206B MSO), including configurable logic thresholds (TTL, CMOS, ECL, User custom), digital edge/pattern triggers, and channel stacking.
+  - However, digital protocol decoding directly over digital channels (D0–D15) is not yet supported; current protocol decoders (UART and SPI) operate on the analog channel waveform traces.
+- **No Native macOS Hardware Driver**: While the pure-Go frontend and simulator can be compiled and run on macOS using `-tags=demo`, native hardware acquisition via `libps2000a` is supported and tested only on **Linux** and **Windows**.
+- **Single Device Session**: The application interfaces with a single connected oscilloscope per instance. Multi-device synchronization is not supported.
+
+---
 
 ## Display & Navigation
 
-- **English only UI**: The application interface is available only in English; localization to other languages is not supported.
-- **Vertical Zoom limits**: While horizontal magnification is supported via the Time Zoom feature, vertical zooming or arbitrary multi-viewport zooming is not available.
-- **No rulers**: On-screen measurement rulers/cursors are not available.
-- **No multiple viewports**: Only a single view of each signal domain is shown at a time.
+- **English UI Only**: The graphical user interface is currently available exclusively in English; multi-language localization is not implemented.
+- **Vertical Zoom Constraints**: While horizontal zoom and pan are provided through the independent **Time Zoom** window, vertical arbitrary zoom boxes or independent per-channel split viewports are not supported.
+- **Single Active Plot Domain**: Only one primary domain raster (`f(t)`, `FFT`, `f(f)`, or `f(v)`) is displayed in the main viewport at a time, though the Time Zoom window can be opened simultaneously alongside `f(t)`.
+- **Measurement Rulers & Reference Markers**:
+  - Interactive measurement cursors (displaying absolute time, voltage, and frequency) and persistent reference points (displaying ΔT, ΔV, and ΔF) are fully supported.
+  - However, draggable on-screen horizontal/vertical ruler bars and statistical measurement tracking tables are not implemented.
 
-## Measurements & Analysis
+---
 
-- **Limited measurements**: Only a small set of built-in measurements is provided. PicoScope 7 offers dozens of automated parameters (THD, SINAD, overshoot, phase, power factor, etc.).
-- **No DeepMeasure**: Cycle-by-cycle statistical analysis across millions of samples is not available.
-- **No mask testing**: Pass/fail mask limit testing for waveform validation is not supported.
-- **Limited virtual channels**: Virtual channels support arbitrary math expressions over physical channels. Integrals, derivatives, FFT-domain operations, and referencing other virtual channels in expressions are not yet implemented.
+## Measurements & Automated Analysis
+
+- **Automated Parameter Set**: Basic waveform measurements (Vpp, Vmin, Vmax, Vmean, Vrms, frequency, period) are calculated and exposed via the UI and the HTTPS REST API (`/api/measurements`). PicoScope 7 offers dozens of additional automated statistical measurements (such as THD, SINAD, overshoot, preshoot, fall time, duty cycle, phase angle, and power factor).
+- **No DeepMeasure**: Cycle-by-cycle automated parameter extraction and statistical distribution analysis across millions of waveform cycles is not implemented.
+- **No Mask Limit Testing**: Automated pass/fail mask limit testing against tolerance bands is not supported.
+- **Virtual Channels**: Virtual channels support arbitrary mathematical expressions (`+`, `-`, `*`, `/`, trigonometric, logarithmic, exponential, and power functions) evaluated sample-by-sample on physical channels (`A`–`D`). Expression-based integration, differentiation, FFT-domain operations, and referencing other virtual channels are not yet supported.
+
+---
 
 ## FFT / Spectrum Analyzer
 
-- **No FFT display modes**: Only instantaneous FFT is shown. PicoScope 7 also offers average and peak-hold accumulation modes.
-- **No spectrum measurements**: Frequency-domain automatic measurements (THD, THD+N, SNR, SINAD, IMD) are not available.
-- **No spectrum masks**: Pass/fail mask limit testing in the frequency domain is not supported.
-- **No spectrum buffer**: PicoScope 7 can store and replay thousands of spectrum snapshots; `fynescope` shows only the current frame.
+- **Instantaneous Spectrum Only**: The FFT view displays the real-time instantaneous frequency spectrum with magnitude persistence. PicoScope 7's average, peak-hold, and minimum-hold spectrum accumulation modes are not available.
+- **No Frequency-Domain Automated Measurements**: Automated frequency-domain parameter readouts (THD, THD+N, SNR, SINAD, IMD) are not calculated.
+- **No Spectrum Buffer Navigation**: The FFT view displays the latest acquired frame without historical spectrum buffer storage or playback.
+
+---
 
 ## Triggering
 
-- **Complex trigger is experimental**: See the [Trigger Modes](Trigger-Modes) section for details and known limitations. All other trigger modes (Edge, Window, Interval, Logic, Dropout, etc.) are fully implemented.
+- **Hardware Trigger Modes**: Simple Edge, Advanced Edge, Window, Interval, Pulse Width, Window Pulse Width, Dropout, Window Dropout, Runt, Rise/Fall Time, and Digital MSO triggers are fully functional.
+- **Complex Trigger is Experimental**: Multi-channel combinatorial logic triggering (AND logic evaluated across multiple analog channels with individual directions and window bounds) is experimental and subject to active hardware testing.
+- **ETS Trigger Constraints**: In Equivalent Time Sampling (ETS) mode, triggering is restricted to Simple and Advanced edge triggers to maintain interleave timing integrity.
 
-## Protocol & Digital
+---
 
-- **Limited serial bus decoding**: UART and SPI protocol analysis are implemented. Other decoders (I²C, CAN, and the remaining decoders in PicoScope 7) are not yet available.
+## Protocol Decoding
 
-## Waveform Management
+- **Supported Protocols**: Integrated serial decoding is implemented for **UART** and **SPI** directly from analog channel waveforms, with inline token rendering and framing error detection.
+- **Additional Decoders**: Additional protocol decoders found in PicoScope 7 (such as I²C, CAN, CAN-FD, LIN, FlexRay, I²S, USB 1.1/2.0, 1-Wire, and Manchester) are currently not implemented.
 
-- **No waveform buffer/storage**: Capturing and navigating through a history of thousands of waveforms is not supported.
-- **No reference waveforms**: Storing and overlaying a previously captured waveform for comparison is not available.
-- **No waveform export/import**: Saving or loading waveforms from disk (e.g., `.psdata`, `.csv`) is not implemented.
+---
+
+## Waveform Storage & Export
+
+- **Supported Export Formats**:
+  - Full application and raster screenshot capture to **PNG** files.
+  - Animated screen recordings to **GIF** files at 10 fps.
+  - Waveform sample extraction in **CSV** and **JSON** formats via the HTTPS REST API (`/api/waveform`).
+  - Arbitrary Waveform Generator (AWG) custom waveform buffer saving and loading in binary format.
+- **Unsupported Formats**: Saving or opening proprietary PicoScope `.psdata` or `.mat` capture archives is not supported.
+- **Deep History Buffer**: Navigating backward through a circular buffer of thousands of prior acquisitions is not available; the interface displays the most recently captured waveform buffer.

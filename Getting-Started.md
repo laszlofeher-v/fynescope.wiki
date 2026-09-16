@@ -403,15 +403,22 @@ scp fyne-cross/bin/linux-arm64/fynescope pi@<pi-ip-address>:~/
 
 | Flag | Default | Description |
 |------|---------|-------------|
-| `-demo` | `false` | Run in pure-Go demo mode (no hardware required) |
-| `-sim` | `false` | Run in C-level simulator mode |
-| `-screensize` | `1920x1080` | Set the screen size scaling (e.g., `1920x1080`, `1366x768`) |
-| `-chcount=N` | `2` | Number of channels to simulate (demo only, 1–4) |
+| `-demo` | `false` | Run in pure-Go demo mode (no hardware or PicoSDK required) |
+| `-sim` | `false` | Run in C-level mock driver simulator mode (requires `sim` build tag) |
+| `-screensize=SIZE` | `1920x1080` | Set UI resolution layout: `1920x1080`, `1366x768`, `1280x720`, `1024x768` |
+| `-chcount=N` | `2` | Number of analog channels to simulate in demo mode (1–4) |
 | `-extgen` | `false` | Enable external SCPI signal generator tab (requires `scpi` build tag) |
-| `-gif` | `false` | Enable GIF recording button on the toolbar |
-| `-ff-auto-range` | `false` | Enable auto-ranging during f(f) Bode plot sweeps |
-| `-webport` | `0` | Start a web server on the specified port (requires `web` build tag) |
-| `-webauth` / `-webauth-view` | — | HTTP Basic Auth credentials (e.g., `admin:secret`) |
+| `-gif` | `false` | Enable animated GIF recording toolbar button |
+| `-ff-auto-range` | `false` | Enable auto-ranging during f(f) Bode frequency sweeps |
+| `-apiport=PORT` | `0` | Start remote HTTPS REST API server on specified port (0 to disable) |
+| `-apiauth=USER:PASS` | — | HTTP Basic Auth credentials for full read-write REST API access |
+| `-apiauth-view=USER:PASS` | — | HTTP Basic Auth credentials for read-only REST API access |
+| `-webport=PORT` | `0` | Start live MJPEG streaming and voice control server (requires `web` tag) |
+| `-webport-novoice=PORT` | `0` | Start stream-only web server without voice control (requires `web` tag) |
+| `-webauth=USER:PASS` | — | HTTP Basic Auth credentials for full web access (voice + stream) |
+| `-webauth-view=USER:PASS` | — | HTTP Basic Auth credentials for read-only stream access |
+| `-loglevel=LEVEL` | `warning` | Logging verbosity: `debug`, `info`, `warning`, `error` |
+| `-profile=true` | `false` | Enable CPU profiling (outputs `fynescope_0.prof`) |
 | `-about` | — | Print version, build date, and license info, then exit |
 
 ### UI Scaling

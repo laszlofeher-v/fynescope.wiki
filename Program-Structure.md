@@ -1,130 +1,135 @@
 # Program Structure
 
-`fynescope` is architected as a modular Go application designed to interface with PicoScope 2000A Series PC Oscilloscopes, while providing a hardware-agnostic presentation layer built with Fyne.
+`fynescope` is architected as a modular, layered Go application designed to interface with PicoScope 2000A Series and 2000A MSO Series PC Oscilloscopes, while maintaining a clear separation between the presentation layer, business logic, hardware abstraction, and device drivers.
+
+---
 
 ## High-Level Architecture
 
-At a high level, the application separates the graphical user interface (GUI) from the underlying oscilloscope control logic and hardware drivers.
-
 ```mermaid
 graph TD
-    subgraph App ["fynescope (Main Application)"]
-        Main["main.go - Entry Point"]
+    subgraph App ["fynescope (Application Core)"]
+        Main["main.go - Entry Point & Flags"]
     end
 
     subgraph GUI ["Presentation Layer (gui)"]
-        ControlPanel["Control Panels & Tabs"]
-        Rasters["f(t), f(f), f(v) Rasters"]
-        Widgets["Custom Widgets: disp7, selectscroll, etc."]
+        Panels["Control Panels, Drawers & Tabs"]
+        Rasters["f(t), FFT, f(f), f(v) Rasters"]
+        DigitalRaster["Digital MSO Raster (D0-D15)"]
+        TimeZoom["Time Zoom Window"]
+        CustomWidgets["Widgets: disp7, disp16, selectscroll, tastybutton"]
+        Help["Contextual Help Registry & Overlay"]
+        REST["HTTPS REST API Server (gui/api.go)"]
     end
 
     subgraph Control ["Business Logic (control)"]
         ScpDesc["Oscilloscope Descriptor"]
-        Scheduler["State Machine Scheduler"]
-        SCPI["SCPI Interface"]
+        Scheduler["State Machine Scheduler (scheduler.go)"]
+        Triggers["Trigger Pipeline & MSO Digital Logic"]
+        Filters["FIR/IIR Digital Filters & Zero Phase"]
+        Measurements["Measurement Calculations"]
+        SCPI["SCPI Interface Builder & Parser"]
     end
 
     subgraph Interface ["Hardware Abstraction (genericps)"]
-        GenericAPI["Generic PicoScope Interface"]
+        GenericAPI["Generic PicoScope Device Interface"]
+        DeviceEnum["Device Enumeration & Variant Detection"]
     end
 
     subgraph Drivers ["Driver Layer (ps2000a, etc.)"]
-        PS2000A["ps2000a CGo Wrapper"]
-        OtherDrivers["ps3000a, ps4000a, etc."]
+        PS2000A["ps2000a CGo Wrapper (libps2000a)"]
+        OtherDrivers["ps3000a, ps4000a stubs"]
     end
 
-    subgraph LIBPS ["Libps (libps2000a, etc.)"]
-        USB["USB drivers"]
+    subgraph Simulator ["Software Simulation (demo)"]
+        PGS["Pure-Go Waveform Simulator"]
+        DSG["Independent Per-Channel AWG"]
+        DigSim["Digital Port Generator (D0-D15)"]
+        RLCSim["RLC Circuit Simulator"]
     end
 
-    subgraph Simulator ["Simulation (demo)"]
-        PGS["Pure Go Simulator"]
-        DSG["Demo Signal Generator"]
+    subgraph MockDrivers ["C-Level Simulation (sim)"]
+        CS["C-Level Mock Drivers (sim_c.go)"]
     end
 
-    subgraph SimulatorC ["Simulation (C)"]
-        CS["C simulator"]
-    end
-
-
-    ExtGen["External Function Generator (Optional)"]
+    ExtGen["External SCPI Generator"]
+    WebClient["Web Browser / Voice Client"]
+    RESTClient["REST API Clients (Python, curl)"]
 
     Main --> GUI
     GUI --> Control
     Control --> Interface
     Interface --> Drivers
     Interface --> Simulator
-    Drivers --> LIBPS
-    Drivers --> SimulatorC
-    SimulatorC -. "CGO" .-> Simulator
-    SCPI -. "SCPI Commands" .-> ExtGen
+    Drivers --> MockDrivers
+    SCPI -.-> ExtGen
+    REST -.-> RESTClient
+    GUI -.-> WebClient
 ```
 
-### 1. Presentation Layer (`gui`, `disp7`, `selectscroll`, etc.)
-The GUI is built using the Fyne toolkit. It defines the layout, panels, tabs (like Time Domain, FFT, Bode Plot), and custom interactive widgets. This layer translates user input into control commands and renders the active signal rasters.
+---
 
-### 2. Business Logic (`control`)
-The `control` package manages the state of the oscilloscope. It utilizes a **State Machine Scheduler** (`scheduler.go`) that continuously loops through function-pointer-based states (such as `idle` or `prepare`). This scheduler safely orchestrates the transitions between different data acquisition modes (like Block Mode and Stream Mode) and handles the application of digital filters and measurements without blocking the main GUI thread.
+## Architecture Subsystems
 
-### 3. Hardware Abstraction (`genericps`)
-The `genericps` package acts as a universal interface layer. It abstracts away the differences between specific PicoScope models, providing a single, unified Go API for the `control` layer to interact with.
+### 1. Presentation Layer (`gui`)
+Built using the [Fyne](https://fyne.io/) toolkit, the GUI is responsible for rendering waveforms, managing interactive panels, and dispatching user actions to the control layer:
+- **Rasters**: High-performance software rasters for `f(t)` (time-domain analog + digital), `FFT` (frequency spectrum), `f(f)` (Bode plots), and `f(v)` (X-Y Lissajous).
+- **Time Zoom**: Independent secondary viewport allowing simultaneous inspection of a full acquisition snapshot and an expanded, magnified segment.
+- **Mixed-Signal UI (`digital_port_panel.go`, `digital_raster.go`)**: Manages Port 0 (`D0`–`D7`) and Port 1 (`D8`–`D15`), logic level threshold configuration, and "D0 at Bottom" stacking order.
+- **Contextual Help Overlay (`help.go`, `help_overlay.go`)**: Maintains a registry of help descriptions for widgets. Intercepts mouse hover and focus events to display on-screen guidance without interfering with click events.
+- **Remote HTTPS REST API (`api.go`)**: Embedded HTTPS server (`-apiport`) providing full programmatic access to oscilloscope status, configuration, waveform data (JSON/CSV), measurements, screenshots, and natural language command dispatch.
 
-### 4. Driver Layer (`ps2000a`, etc.)
-These packages contain the CGo bindings that directly interface with the proprietary `libps2000a` (and similar) C libraries provided by Pico Technology. 
+### 2. Business Logic Layer (`control`)
+The `control` package encapsulates the operational state and DSP pipelines:
+- **State Machine Scheduler (`scheduler.go`)**: Continuously transitions through function-pointer-based states (`idle`, `prepare`, `run`). It orchestrates acquisition transitions between Block Mode, Streaming Mode, and ETS Mode without blocking the UI thread.
+- **Trigger Pipeline (`trigger.go`)**: Manages parameter validation, threshold clamping (supporting 16-bit signed integer limits), rate-limited updates, and complex/digital trigger condition monitoring (`hasActiveDigitalTrigger`).
+- **Digital Signal Processing**: Implements real-time lowpass, highpass, bandpass, and bandstop FIR/IIR filters, including bidirectional Zero-Phase (`FiltFilt`) filtering to prevent phase distortion.
+- **Measurements**: Calculates automated metrics (Vpp, Vmin, Vmax, Vmean, Vrms, frequency, and period) across captured waveforms.
 
-## Build Tags: `demo` and `sim`
+### 3. Hardware Abstraction Layer (`genericps`)
+Defines the uniform device interface contract (`GenericPicoScope`).
+- Decouples the control layer from driver-specific data types and constants.
+- Standardizes voltage ranges, channel identifiers, trigger threshold conversions, timebase lookups, and acquisition modes across all physical and simulated backends.
+- Retrieves and exposes device variant metadata during device enumeration (e.g., detecting MSO hardware and maximum sample rates).
 
-The application utilizes Go build tags to control how it interacts with hardware at compile time. This is particularly useful for development, testing, and CI/CD environments where physical oscilloscope hardware is not present.
+### 4. Driver Layer (`ps2000a`)
+Contains the CGo bindings that directly interface with the proprietary `libps2000a` shared libraries provided by Pico Technology.
+- Manages raw memory buffers, C struct marshalling, and callback dispatch.
+- Cross-platform support for both Linux (`gcc`) and Windows (`MinGW-w64`).
+
+### 5. Simulation Layers (`demo` & `sim`)
+- **Pure-Go Simulator (`demo`)**: Generates synthetic multi-channel analog signals, noise, digital MSO patterns, and simulates physical RLC filter networks without requiring CGo or external drivers.
+- **C-Level Simulator (`sim`)**: Intercepts CGo function calls at the C driver boundary, validating that the driver wrapper and memory management logic behave identically to physical hardware.
+
+---
+
+## Build Tags Reference
 
 ```mermaid
 flowchart LR
     Start([go build]) --> CheckTags{Build Tags?}
     
     CheckTags -- "None (Default)" --> LinkDrivers["Link PicoScope C Drivers"]
-    LinkDrivers --> NativeBuild["Native Hardware Executable"]
+    LinkDrivers --> NativeBuild["Native Hardware Binary"]
     
-    CheckTags -- "-tags=demo" --> ExcludeDrivers["Exclude C Drivers"]
-    ExcludeDrivers --> DemoSimulator["Link Pure Go Demo Simulator"]
-    DemoSimulator --> DemoBuild["Hardware-Free Executable"]
+    CheckTags -- "-tags=demo" --> ExcludeDrivers["Exclude CGo & Drivers"]
+    ExcludeDrivers --> DemoSimulator["Link Pure-Go Simulator"]
+    DemoSimulator --> DemoBuild["Hardware-Free Binary"]
     
-    CheckTags -- "-tags=sim" --> MockDrivers["Compile C-Level Mock Drivers"]
-    MockDrivers --> SimBuild["C-Level Simulator Executable"]
+    CheckTags -- "-tags=sim" --> MockDrivers["Compile C-Level Mocks"]
+    MockDrivers --> SimBuild["C-Level Simulator Binary"]
     
     CheckTags -- "-tags=scpi" --> IncludeSCPI["Include SCPI Interface"]
-    IncludeSCPI --> SCPIBuild["Executable with External Generator Control"]
+    IncludeSCPI --> SCPIBuild["Binary with External Generator Control"]
     
-    CheckTags -- "-tags=web" --> IncludeWeb["Include Web Server Engine"]
-    IncludeWeb --> WebBuild["Executable with Web UI & Voice Control"]
+    CheckTags -- "-tags=web" --> IncludeWeb["Include Web & Voice Server"]
+    IncludeWeb --> WebBuild["Binary with Web Streaming & Voice Control"]
 ```
 
-### The `demo` Build Tag
-When compiled with `-tags=demo`, the application **omits all CGo hardware drivers**. 
-- It does not attempt to link against the proprietary `libps2000a` C libraries.
-- Instead, it routes all data acquisition calls to the pure-Go software simulator located in the `demo` package.
-- This allows the application to be built and run on systems that do not have the PicoScope SDK installed.
-
-### The `sim` Build Tag
-When compiled with `-tags=sim`, the application uses a **C-level mock of the PicoScope drivers**.
-- Instead of excluding the driver packages entirely (like `demo`), the `sim` tag replaces the C function calls with Go-exported C functions (`sim_c.go`, `sim_wrappers.go`).
-- This means the application still goes through the CGo boundary, but the API calls are intercepted and handled by a software simulator.
-- The software simulator is the same as in demo mode except the function generator.
-- This is useful for testing the exact driver integration layer and CGo boundaries without needing physical hardware, and is distinct from the pure-Go `demo` tag.
-
-### The `emu` Build Tag (Experimental)
-> [!WARNING]
-> The `emu` build tag is **highly experimental** and not officially supported. Use it at your own risk.
-
-When compiled with `-tags=emu`, the application attempts to map and translate API calls for various oscilloscope drivers (such as `ps2000`, `ps4000`, `ps5000`) down to the `ps2000a` SDK driver.
-- It intercepts CGo calls intended for other scope models and forwards them to `libps2000a`, effectively "emulating" the other SDKs via the `ps2000a` driver backend.
-- This allows developers to test the integration of other oscilloscope series by using a single driver (`ps2000a`), but may result in unpredictable behavior due to differences in driver constants, memory structures, and hardware capabilities.
-
-### The `scpi` Build Tag
-When compiled with `-tags=scpi`, the application includes the **SCPI Interface**.
-- This tag enables the `-extgen` flag, allowing the application to interface with and control external signal generators using Standard Commands for Programmable Instruments (SCPI).
-- If this tag is omitted, the SCPI parser and related logic are excluded from the binary, resulting in a slightly smaller executable size if external generator control is not needed.
-
-### The `web` Build Tag
-When compiled with `-tags=web`, the application includes an embedded **HTTPS Web Server Engine**.
-- This enables the `-webport` and `-webport-novoice` flags, which spin up a local web server providing an MJPEG video stream of the active graphical user interface.
-- It also optionally enables remote control of the oscilloscope via the **Web Speech API** (Voice Control).
-- If this tag is omitted, the web server dependencies and endpoints are mocked with simple stubs, ensuring the application can still compile smoothly without importing the HTTP-related packages.
+| Tag | Purpose | Dependencies Required |
+|---|---|---|
+| *(none)* | Standard production build with native PicoScope hardware support | Go compiler, C compiler (GCC/MinGW), `libps2000a`, `libusb` |
+| `demo` | Standalone simulator build | Standard Go compiler only (pure Go, no C compiler or drivers needed) |
+| `sim` | Driver integration testing via CGo mock functions | Go compiler, C compiler |
+| `scpi` | External SCPI signal generator communication | Included by default in full builds; can be omitted for smaller binary size |
+| `web` | Live MJPEG web server and Web Speech API voice control | Standard Go network packages |

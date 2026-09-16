@@ -1,28 +1,44 @@
 Welcome to the **fynescope** wiki!
 
-`fynescope` is a prototype graphical user interface and control Linux application for PicoScope 2000A Series PC Oscilloscopes. It is written in Go and based on the Fyne widget toolkit and the PicoScope 2000A series SDK.
+`fynescope` is a cross-platform (Windows and Linux) graphical user interface and control application for PicoScope PC Oscilloscopes (specifically focusing on the PicoScope 2000A and 2000A MSO Series). It is written in Go, built on the [Fyne](https://fyne.io/) widget toolkit, and interfaces with hardware using the PicoScope 2000A SDK (`libps2000a`).
+
+Whether connected to physical hardware or running offline in simulated demo mode, `fynescope` delivers a fast, responsive, and feature-rich oscilloscope experience.
+
+---
 
 ## Key Features
 
-Once the application is running, you can navigate between different visualization and control modes using the main tabs:
+Once the application is running, you can navigate between different visualization and control modes using the main tabs and toolbars:
 
-- **f(t)**: Standard time-domain oscilloscope view. Includes a **Time Zoom** window for a secondary wide-scale overview.
-- **FFT**: Fast Fourier Transform view for frequency spectrum analysis, featuring logarithmic/linear axes and magnitude persistence.
-- **f(f)**: Frequency response analysis (Bode plots). Perform automated frequency sweeps seamlessly integrating with external SCPI-compatible signal generators.
-- **f(v)**: X-Y plotting mode for Lissajous figures or phase relationships.
-- **Gen / ExtGen**: Built-in AWG or external SCPI signal generator controls.
-- **Filters**: Built-in tabs for digital filters (FIR/IIR) with Zero Phase (FiltFilt) support, plus simple RLC filters in demo mode.
-- **Virtual Channels**: Computed channels derived from physical channel data using arbitrary math expressions.
-- **Decode**: Protocol decoding capabilities directly from the analog waveform data (e.g., UART, SPI).
+- **Time-Domain Oscilloscope `f(t)`**: Multi-channel waveform capture, vertical and time divisions, linear and $\sin(x)/x$ interpolation, persistence, and an independent **Time Zoom** window for simultaneous wide-scale and detail inspection.
+- **Mixed-Signal (MSO) Support**: Digital channel visualization (D0–D15) for MSO models (e.g., 2206B MSO), digital edge and pattern triggers, configurable logic thresholds (TTL, CMOS, ECL, or custom levels), and flexible channel stacking ("D0 at Bottom").
+- **Comprehensive Triggering**: Hardware and simulated support for Simple Edge, Advanced Edge, Window, Interval, Pulse Width, Window Pulse Width, Runt, Dropout, Window Dropout, Rise/Fall (Slew Rate), Logic, and Complex multi-channel triggers.
+- **Protocol Decoding**: Built-in serial protocol decoding for **UART** and **SPI** directly from captured analog signals, complete with inline frame token overlays and error flags.
+- **Spectrum Analyzer `FFT`**: Real-time frequency-domain analysis with linear and logarithmic frequency axes and magnitude persistence.
+- **Frequency Response Analysis `f(f)` / Bode Plots**: Automated frequency sweeps with magnitude and phase response plots, auto-ranging (`-ff-auto-range`), and integration with the built-in AWG or external SCPI signal generators.
+- **X-Y Mode `f(v)`**: Plot one channel against another to analyze phase relationships and Lissajous figures.
+- **Virtual / Math Channels**: Create real-time computed channels from physical inputs using arbitrary mathematical expressions (e.g., `A + B`, `(A - B) / 2`, rectified signals, AM envelopes) evaluated sample-by-sample.
+- **Digital & Analog Filters**: Real-time low-pass, high-pass, band-pass, and band-stop digital filters (FIR/IIR) with Zero-Phase (FiltFilt) capability, plus simulated RLC filters in demo mode.
+- **Signal Generator / AWG**: Full control of built-in arbitrary waveform generators (sine, square, triangle, ramp, DC, noise, sweeps, and custom point/line drawing).
+- **Remote HTTPS REST API**: Comprehensive REST API (`-apiport`, `-apiauth`) to query oscilloscope status, stream waveform data in JSON or CSV, adjust channel/timebase/trigger settings, compute measurements, capture screenshots, and execute commands.
+- **Live Web Stream & Voice Control**: Live MJPEG video streaming to any modern web browser with hands-free voice commands via the Web Speech API (`-webport`).
+- **Contextual Help Overlay**: Interactive on-screen guidance overlay when hovering over or focusing controls across all tabs.
+- **Hardware-Free Demo Mode**: Built-in signal simulator generating multi-channel analog waveforms, digital patterns, sweeps, and noise — explore the full UI without physical hardware.
 
-## Navigation & Getting Around
-- [Getting Started](Getting-Started)
-- [Features and Controls](Features-and-Controls)
-- [Trigger Modes](Trigger-Modes)
-- [Protocol Decoding](Protocol-Decoding)
-- [Virtual Channels](Virtual-Channels)
-- [Web Server & Voice Control](Web-Server-and-Voice-Control)
-- [Testing & Debugging](Testing-and-Debugging)
+---
 
-## Demo Mode
-Don't have hardware yet? Fynescope features a **demo mode**, allowing you to explore the interface without physical hardware using the built-in software simulator.
+## Wiki Navigation & Table of Contents
+
+- **[Getting Started](Getting-Started)**: Setup and build guides for Windows (MSYS2/MinGW), Linux (Ubuntu), and Raspberry Pi (ARM64), driver installation, build tags, and complete CLI flag reference.
+- **[Features and Controls](Features-and-Controls)**: In-depth guide to interactive plotting, Time Zoom, MSO digital channels, measurement cursors, visual indicators, contextual help, and media export (PNG/GIF).
+- **[Trigger Modes](Trigger-Modes)**: Detailed explanations and configuration guidelines for Edge, Advanced, Window, Interval, Pulse Width, Window Pulse Width, Dropout, Window Dropout, Runt, Rise/Fall, Digital MSO, and Complex triggers.
+- **[Remote API](Remote-API)**: Complete reference for the HTTPS REST API (`-apiport`), including endpoint specifications, parameter schemas, JSON/CSV formats, and automation examples in `curl` and Python.
+- **[Web Server & Voice Control](Web-Server-and-Voice-Control)**: Live MJPEG streaming and hands-free voice control via Web Speech API (`-webport`, `-webport-novoice`).
+- **[Protocol Decoding](Protocol-Decoding)**: Configuring and running UART and SPI bus decoders from analog waveforms.
+- **[Virtual Channels](Virtual-Channels)**: Defining custom math channels using arbitrary mathematical expressions.
+- **[Resolution Increase](Resolution-Increase)**: Enhancing effective bit depth and preventing aliasing using Normal, Average, Decimate, and Envelope Detect (ED) oversampling modes.
+- **[Demo Mode](Demo-Mode)**: Exploring the application without hardware using pure-Go (`-demo`) or C-driver mock (`-sim`) simulation layers.
+- **[Generator Control (Demo)](Generator-Control-(Demo))**: Multi-channel simulated signal generators, noise injection, slew rates, and PRBS patterns.
+- **[Program Structure](Program-Structure)**: High-level architectural breakdown of the GUI presentation layer, control state machine scheduler, generic device interface, and CGo driver bindings.
+- **[Testing & Debugging](Testing-and-Debugging)**: Unit testing, CPU profiling, automated UI fuzz testing with dynamic calibration, and test coverage breakdown.
+- **[Limitations](Limitations)**: Honest comparison of current capabilities and limitations versus official PicoScope 7 software.
