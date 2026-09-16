@@ -41,6 +41,9 @@ Access the **Digital** tab in the right-hand panel:
 - **Channel Stacking ("D0 at Bottom")**:
   - By default, digital channels are stacked with `D0` at the top of the digital raster.
   - Checking **D0 at Bottom** inverts the stacking order, placing `D0` at the bottom and `D15` at the top, matching standard logic analyzer conventions.
+- **Dual-Level Combinational Digital Triggering**:
+  - **Channels Logic (`AND` / `OR`)**: Configures whether all active digital channel conditions must match simultaneously (`AND`) or any single channel match suffices (`OR`).
+  - **Analog/Digital Combine Logic (`OR` / `AND`)**: Configures whether the analog trigger condition and the digital trigger conditions are OR-ed (trigger on either event) or AND-ed (trigger only when both co-occur).
 - **Digital Raster View**: Digital signals are rendered in a dedicated digital sub-raster on the `f(t)` plot, clearly displaying high, low, and transition states.
 
 ### Configurable Logic Level Thresholds

@@ -104,13 +104,17 @@ Navigate to the **Digital** panel. Each digital channel row includes a direction
 - **`R` (Rising Edge)**: Channel must transition from Low to High.
 - **`F` (Falling Edge)**: Channel must transition from High to Low.
 
-### Digital Logic Combination (AND / OR)
-- Select the combination operand using the **Logic Operand** dropdown:
-  - **AND**: All active digital channel conditions must be satisfied simultaneously (e.g., D0 is High AND D1 is High AND D2 has a Rising edge).
-  - **OR**: Any one of the active conditions triggers the event.
+### Multi-Level Digital & Analog Trigger Logic
+Fynescope provides dual-level combinational trigger logic on the Digital control panel:
 
-### Digital & Analog Interaction
-Digital trigger patterns can be logically combined with analog channel triggers via the internal `DigitalAnalogOperand`. When enabled, the scope can require both a specific digital bus state AND an analog threshold condition before firing.
+1. **Digital Channels Logic (`Channels: AND / OR`)**:
+   - Determines how active digital channel conditions (`D0`–`D15`) are combined among themselves:
+     - **AND**: All configured digital channel states must be satisfied simultaneously (e.g. `D0` Rising AND `D1` High).
+     - **OR**: Any one of the configured digital channel conditions triggers the digital trigger block.
+2. **Analog / Digital Combine Logic (`Analog/Digital: OR / AND`)**:
+   - Determines how the analog trigger (or complex multi-channel analog trigger) and the digital trigger block are combined:
+     - **OR**: Either the analog trigger condition OR the digital pattern condition fires the oscilloscope acquisition.
+     - **AND**: Both the analog trigger condition AND the digital pattern condition must hold simultaneously before the scope triggers.
 
 ---
 
