@@ -20,9 +20,9 @@ Once the application is running, you can navigate between different visualizatio
 - **Virtual / Math Channels**: Create real-time computed channels from physical inputs using arbitrary mathematical expressions (e.g., `A + B`, `(A - B) / 2`, rectified signals, AM envelopes) evaluated sample-by-sample.
 - **Digital & Analog Filters**: Real-time low-pass, high-pass, band-pass, and band-stop digital filters (FIR/IIR) with Zero-Phase (FiltFilt) capability, plus simulated RLC filters in demo mode.
 - **Signal Generator / AWG**: Full control of built-in arbitrary waveform generators (sine, square, triangle, ramp, DC, noise, sweeps, and custom point/line drawing).
+- **Remote GUI (TCP Client/Server)**: Run the full oscilloscope UI on a separate machine from the hardware. `fynescope-server` (headless, hardware-only) exposes the PicoScope over TCP; `fynescope-remote` (`-tags remote`) renders the complete Fyne GUI remotely with no SDK installation required.
 - **Remote HTTPS REST API**: Comprehensive REST API (`-apiport`, `-apiauth`) to query oscilloscope status, stream waveform data in JSON or CSV, adjust channel/timebase/trigger settings, compute measurements, capture screenshots, and execute commands.
 - **Live Web Stream & Voice Control**: Live MJPEG video streaming to any modern web browser with hands-free voice commands via the Web Speech API (`-webport`).
-- **Contextual Help Overlay**: Interactive on-screen guidance overlay when hovering over or focusing controls across all tabs.
 - **Hardware-Free Demo Mode**: Built-in signal simulator generating multi-channel analog waveforms, digital patterns, sweeps, and noise — explore the full UI without physical hardware.
 
 ---
@@ -30,8 +30,9 @@ Once the application is running, you can navigate between different visualizatio
 ## Wiki Navigation & Table of Contents
 
 - **[Getting Started](Getting-Started)**: Setup and build guides for Windows (MSYS2/MinGW), Linux (Ubuntu), and Raspberry Pi (ARM64), driver installation, build tags, and complete CLI flag reference.
-- **[Features and Controls](Features-and-Controls)**: In-depth guide to interactive plotting, Time Zoom, MSO digital channels, measurement cursors, visual indicators, contextual help, and media export (PNG/GIF).
+- **[Features and Controls](Features-and-Controls)**: In-depth guide to interactive plotting, Time Zoom, MSO digital channels, measurement cursors, visual indicators, and media export (PNG/GIF).
 - **[Trigger Modes](Trigger-Modes)**: Detailed explanations and configuration guidelines for Edge, Advanced, Window, Interval, Pulse Width, Window Pulse Width, Dropout, Window Dropout, Runt, Rise/Fall, Digital MSO, and Complex triggers.
+- **[Remote GUI](Remote-GUI)**: Full interactive GUI split across two machines — `fynescope-server` runs next to the hardware; the remote client (`-tags remote`) renders the complete oscilloscope UI over TCP, with no PicoScope drivers needed on the display machine.
 - **[Remote API](Remote-API)**: Complete reference for the HTTPS REST API (`-apiport`), including endpoint specifications, parameter schemas, JSON/CSV formats, and automation examples in `curl` and Python.
 - **[Web Server & Voice Control](Web-Server-and-Voice-Control)**: Live MJPEG streaming and hands-free voice control via Web Speech API (`-webport`, `-webport-novoice`).
 - **[Protocol Decoding](Protocol-Decoding)**: Configuring and running UART and SPI bus decoders from analog waveforms.
@@ -41,4 +42,5 @@ Once the application is running, you can navigate between different visualizatio
 - **[Generator Control (Demo)](Generator-Control-(Demo))**: Multi-channel simulated signal generators, noise injection, slew rates, and PRBS patterns.
 - **[Program Structure](Program-Structure)**: High-level architectural breakdown of the GUI presentation layer, control state machine scheduler, generic device interface, and CGo driver bindings.
 - **[Testing & Debugging](Testing-and-Debugging)**: Unit testing, CPU profiling, automated UI fuzz testing with dynamic calibration, and test coverage breakdown.
+- **[Manual Functional Testing](Manual-Functional-Testing)**: Systematic manual verification procedures with preparation, run, and evaluation phases for time-domain f(t), X-Y mode f(v), FFT spectrum analysis, and Bode plots f(f).
 - **[Limitations](Limitations)**: Honest comparison of current capabilities and limitations versus official PicoScope 7 software.

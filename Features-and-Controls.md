@@ -1,6 +1,6 @@
 # Features and Controls
 
-Fynescope provides a comprehensive suite of visualization panels, interactive controls, and configuration options. This page details all primary display modes, input interactions, mixed-signal controls, contextual help, and media export utilities.
+Fynescope provides a comprehensive suite of visualization panels, interactive controls, and configuration options. This page details all primary display modes, input interactions, mixed-signal controls, and media export utilities.
 
 ---
 
@@ -58,15 +58,6 @@ Each digital port features an independent hardware voltage threshold comparator:
 
 ---
 
-## Contextual Widget Help System
-
-Fynescope features an integrated, interactive contextual help overlay:
-- **Hover & Focus Guidance**: Hovering your mouse over almost any button, checkbox, dropdown, or numeric input immediately highlights the widget and opens a contextual help overlay on screen.
-- **Information Provided**: Displays the formal control title, an explanation of its functionality, acceptable parameter ranges, and related shortcut tips.
-- **Keyboard Navigation**: Pressing `Tab` to navigate through UI focusable widgets updates the contextual help overlay accordingly.
-- **Non-Intrusive Layout**: A custom help overlay layout ensures that help proxy elements never intercept mouse clicks or hinder rapid UI adjustments.
-
----
 
 ## Mouse & Keyboard Interactions
 

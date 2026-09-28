@@ -58,14 +58,14 @@ To ensure predictable fuzz testing across diverse hardware (from resource-constr
 To prevent accidental execution during standard continuous integration runs, the fuzzer requires the `FUZZER_COMMIT_ID` environment variable and an explicit timeout:
 
 ```bash
-FUZZER_COMMIT_ID=$(git rev-parse HEAD) go test -v -tags=demo -run Test0 -timeout 105m
+FUZZER_HOST=0.0.0.0 FUZZER_WEBPORT=8080 FUZZER_COMMIT_ID=$(git rev-parse HEAD) go test -v -tags=demo -run Test0 -timeout 105m
 ```
 
 > [!NOTE]
 > The test suite enforces a strict **minimum duration limit of 20 minutes** for fuzzer tests. If the `-timeout` flag is omitted or set to less than 20 minutes, the test suite will safely skip the long-running fuzzer and execute only the deterministic tests.
 
-### Fuzzer Artifacts & Status Window
-- **Live Status Window**: During execution, a dedicated status window displays elapsed time, remaining duration, total events dispatched, and error count.
+### Fuzzer Artifacts & Status Server
+- **Live Status Server**: During execution, the fuzzer runs an embedded HTTP status server. You can monitor elapsed time, remaining duration, total events dispatched, and error count by navigating to `http://localhost:8080` (or your configured `FUZZER_HOST` and `FUZZER_WEBPORT`) in your web browser.
 - **Automated Tarball Reports**: When the fuzzer finishes (or encounters an assertion failure), the run log, active YAML settings, and environment metadata are automatically bundled into a compressed archive:
   ```text
   fuzzer_report_YYYYMMDDHHMM.tar.gz
@@ -90,3 +90,11 @@ FUZZER_COMMIT_ID=$(git rev-parse HEAD) go test -v -tags=demo -run Test0 -timeout
 | `selectscroll/` | Custom scrollable dropdown selector widget |
 | `sliderscroll/` | Custom scrollable slider widget |
 | `fynescope` / `main` | Top-level integration tests, flag parsing, and UI fuzzer |
+
+---
+
+## Manual Functional Testing
+
+While unit tests and randomized fuzzing validate software contracts and concurrency resilience, interactive manual testing is essential for qualifying hardware analog front-ends, physical BNC integrity, trigger edge qualification, and visual measurement workflows.
+
+For the complete test specification, step-by-step procedures (with preparation, run, and evaluation phases), and the execution sign-off matrix, see **[Manual Functional Testing](Manual-Functional-Testing)**.

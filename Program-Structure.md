@@ -18,7 +18,6 @@ graph TD
         DigitalRaster["Digital MSO Raster (D0-D15)"]
         TimeZoom["Time Zoom Window"]
         CustomWidgets["Widgets: disp7, disp16, selectscroll, tastybutton"]
-        Help["Contextual Help Registry & Overlay"]
         REST["HTTPS REST API Server (gui/api.go)"]
     end
 
@@ -76,7 +75,6 @@ Built using the [Fyne](https://fyne.io/) toolkit, the GUI is responsible for ren
 - **Rasters**: High-performance software rasters for `f(t)` (time-domain analog + digital), `FFT` (frequency spectrum), `f(f)` (Bode plots), and `f(v)` (X-Y Lissajous).
 - **Time Zoom**: Independent secondary viewport allowing simultaneous inspection of a full acquisition snapshot and an expanded, magnified segment.
 - **Mixed-Signal UI (`digital_port_panel.go`, `digital_raster.go`)**: Manages Port 0 (`D0`–`D7`) and Port 1 (`D8`–`D15`), logic level threshold configuration, and "D0 at Bottom" stacking order.
-- **Contextual Help Overlay (`help.go`, `help_overlay.go`)**: Maintains a registry of help descriptions for widgets. Intercepts mouse hover and focus events to display on-screen guidance without interfering with click events.
 - **Remote HTTPS REST API (`api.go`)**: Embedded HTTPS server (`-apiport`) providing full programmatic access to oscilloscope status, configuration, waveform data (JSON/CSV), measurements, screenshots, and natural language command dispatch.
 
 ### 2. Business Logic Layer (`control`)
@@ -124,6 +122,13 @@ flowchart LR
     
     CheckTags -- "-tags=web" --> IncludeWeb["Include Web & Voice Server"]
     IncludeWeb --> WebBuild["Binary with Web Streaming & Voice Control"]
+
+    CheckTags -- "-tags=remote" --> RemoteGUI["Dial netcontrol.Server
+(no CGo, no drivers)"]
+    RemoteGUI --> RemoteBuild["Remote GUI Client Binary"]
+
+    CheckTags -- "server" --> ServerBuild["cmd/fynescope-server
+(no Fyne, no gui)"]
 ```
 
 | Tag | Purpose | Dependencies Required |
@@ -133,3 +138,4 @@ flowchart LR
 | `sim` | Driver integration testing via CGo mock functions | Go compiler, C compiler |
 | `scpi` | External SCPI signal generator communication | Included by default in full builds; can be omitted for smaller binary size |
 | `web` | Live MJPEG web server and Web Speech API voice control | Standard Go network packages |
+| `remote` | Remote GUI client — full Fyne UI connecting to a `fynescope-server` over TCP; no PicoScope SDK required | Standard Go network packages, Fyne |
