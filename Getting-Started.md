@@ -139,6 +139,7 @@ The application supports several build tags:
 | `sim` | C-level hardware simulator (mocks the PicoScope C driver) |
 | `scpi` | External SCPI signal generator support |
 | `web` | Read-only web server via MJPEG streaming |
+| `multi` | Multiscope multi-instrument synchronization support |
 
 **Examples (run in Command Prompt or PowerShell in the repo root):**
 
@@ -220,6 +221,7 @@ The application supports several build tags:
 | `sim` | C-level hardware simulator (mocks the PicoScope C driver) |
 | `scpi` | External SCPI signal generator support |
 | `web` | Read-only web server via MJPEG streaming |
+| `multi` | Multiscope multi-instrument synchronization support |
 
 | Target | Command |
 |--------|---------|
@@ -408,6 +410,7 @@ scp fyne-cross/bin/linux-arm64/fynescope pi@<pi-ip-address>:~/
 | `-screensize=SIZE` | `1920x1080` | Set UI resolution layout: `1920x1080`, `1366x768`, `1280x720`, `1024x768` |
 | `-chcount=N` | `2` | Number of analog channels to simulate in demo mode (1–4) |
 | `-extgen` | `false` | Enable external SCPI signal generator tab (requires `scpi` build tag) |
+| `-multi` | `false` | Enable Multiscope multi-instrument networking tab (requires `multi` build tag) |
 | `-gif` | `false` | Enable animated GIF recording toolbar button |
 | `-ff-auto-range` | `false` | Enable auto-ranging during f(f) Bode frequency sweeps |
 | `-apiport=PORT` | `0` | Start remote HTTPS REST API server on specified port (0 to disable) |

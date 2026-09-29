@@ -25,6 +25,7 @@ The main application window organizes display modes into dedicated tabs, accompa
   - **RLC Filters (Demo Mode)**: Simulates physical Resistor-Inductor-Capacitor circuit topologies on simulated signals for interactive filter design and analysis.
 - **Decode**: Real-time protocol decoding for **UART** and **SPI** buses directly from analog signals. See [Protocol Decoding](Protocol-Decoding) for detailed setup.
 - **Gen / AWG**: Arbitrary Waveform Generator configuration. Allows selecting standard waveforms (Sine, Square, Triangle, Ramp, DC, Noise), loading on-screen channel buffers, or drawing custom shapes.
+- **Multiscope (`-multi`)**: Multi-instrument synchronization tab. Coordinate acquisition across multiple networked oscilloscopes, broadcast timebase/trigger/vertical parameters from a server to clients, and overlay remote waveforms onto the main $f(t)$ raster with interactive on-screen positioning. See [Multiscope](Multiscope) for complete setup instructions.
 
 ---
 
