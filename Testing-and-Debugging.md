@@ -71,6 +71,59 @@ FUZZER_HOST=0.0.0.0 FUZZER_WEBPORT=8080 FUZZER_COMMIT_ID=$(git rev-parse HEAD) g
   fuzzer_report_YYYYMMDDHHMM.tar.gz
   ```
 
+### Using the `runtest` Scripts on Windows
+
+The `runtest.ps1` (PowerShell) and `runtest.bat` (Windows Batch) scripts are helper utilities designed to simplify running the UI fuzzer (`Test0`) with predefined environment variables and build tags. These scripts configure the Go build tags depending on whether you run them in `sim` or `demo` mode.
+
+#### `runtest.ps1` (PowerShell)
+
+**Syntax:**
+```powershell
+.\runtest.ps1 [[-Mode] <String>] [[-SimName] <String>] [[-ExtraArgs] <String[]>]
+```
+
+**Parameters:**
+* **`-Mode`** (Optional): The testing mode. Determines the Go build tags used.
+  * `"sim"`: Uses tags `sim,web`
+  * *Default / Any other value*: Uses tags `demo,web` (e.g., `"demo"`)
+* **`-SimName`** (Optional): Sets the `FUZZER_SIM_NAME` environment variable.
+* **`-ExtraArgs`** (Optional): Any additional arguments you want to pass directly to the `go test` command.
+
+**Examples:**
+```powershell
+#### Run in default (demo) mode:
+.\runtest.ps1
+
+#### Run in simulation mode with a specific simulator name:
+.\runtest.ps1 -Mode sim -SimName "my_simulator"
+
+#### Pass extra arguments to go test (e.g., to run the race detector):
+.\runtest.ps1 -Mode demo -SimName "" -race
+```
+
+#### `runtest.bat` (Windows Batch)
+
+**Syntax:**
+```cmd
+runtest.bat [mode] [sim_name] [extra_arg1] [extra_arg2] ...
+```
+
+**Parameters:**
+* **`[mode]`** (Optional): The testing mode. 
+  * `sim`: Uses tags `sim,web`
+  * *Default / Any other value*: Uses tags `demo,web`
+* **`[sim_name]`** (Optional): Sets the `FUZZER_SIM_NAME` environment variable.
+* **`[extra_args...]`**: Up to 7 additional arguments passed directly to the `go test` command.
+
+**Examples:**
+```cmd
+#### Run in default (demo) mode:
+runtest.bat
+
+#### Run in simulation mode with a specific simulator name:
+runtest.bat sim simulator
+```
+
 ---
 
 ## Test Coverage by Package

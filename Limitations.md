@@ -10,7 +10,7 @@ Compared to Pico Technology's official [PicoScope 7](https://www.picotech.com/os
 
 - **PicoScope 2000A & 2000A MSO Series Only**: Hardware communication interfaces specifically with the `libps2000a` C SDK.
   - **Supported Models**: 2206B, 2206B MSO, 2207B, 2208B, 2405A, 2406B, 2407B, 2408B, and other 2000A/B/MSO variants.
-  - **Unsupported Models**: Older 2000-series models (such as the 2104, 2105, 2202, 2203, 2204, 2205, 2204A, and 2205A) rely on the legacy `libps2000` driver and are **not** supported. Devices requiring `libps3000a`, `libps4000a`, `libps5000a`, or `libps6000a` are likewise not supported by the native hardware backend.
+  - **Unsupported Models**: Older 2000-series models (such as the 2104, 2105, 2202, 2203, 2204, 2205, 2204A, and 2205A) rely on the legacy `libps2000` driver and are **not** supported. While there are Go bindings present in the codebase for `libps3000(a)`, `libps4000(a)`, `libps5000(a)`, and `libps6000(a)`, they are not supported or tested. The build does not compile and does not link them.
 - **Mixed-Signal (MSO) Capabilities**:
   - Digital channels (D0–D15) are supported on MSO variants (e.g., 2206B MSO), including configurable logic thresholds (TTL, CMOS, ECL, User custom), digital edge/pattern triggers, and channel stacking.
   - However, digital protocol decoding directly over digital channels (D0–D15) is not yet supported; current protocol decoders (UART and SPI) operate on the analog channel waveform traces.
