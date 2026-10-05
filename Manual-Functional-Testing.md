@@ -141,7 +141,7 @@ Before beginning the test suite, ensure the following prerequisites are met:
   4. Observe the oscilloscope display and toolbar state.
 - **Evaluation Phase**:
   - **Expected Outcome**:
-    - While armed and waiting for the transient, the trigger indicator displays `Waiting` or `Ready`, and no new sweeps overwrite the screen.
+    - While armed and waiting for the transient no new sweeps overwrite the screen.
     - As soon as the signal crosses +500 mV in the rising direction, the scope captures exactly one complete buffer and freezes.
     - The toolbar button automatically transitions to the **Paused/Stopped** state.
     - The captured transient waveform remains visible on screen, centered around the trigger point.
@@ -428,7 +428,7 @@ Before beginning the test suite, ensure the following prerequisites are met:
     - When dragged to +500 mV, the trigger point of the sine wave locks at exactly +1 division above center line.
     - When dragged to -500 mV, the trigger point locks at exactly -1 division below center line.
     - When dragged beyond +1.0 V (exceeding signal amplitude), the trigger condition is never met:
-      - In `Repeat` mode: acquisition halts, retaining the last valid frame while indicating `Waiting`.
+      - In `Repeat` mode: acquisition halts, retaining the last valid frame.
       - In `Auto` mode: the scope auto-triggers after 1000 ms timeout, and the waveform free-runs/rolls horizontally.
   - **Actual Result**: [ Pass / Fail ]
   - **Pass Criteria**: Smooth, responsive level handle tracking; accurate voltage threshold alignment; correct auto-trigger timeout behavior when out of bounds.
@@ -501,7 +501,7 @@ Before beginning the test suite, ensure the following prerequisites are met:
 - **Evaluation Phase**:
   - **Expected Outcome**:
     - **Auto Mode Disconnected**: The scope detects missing trigger events after 1000 ms, automatically issues periodic forced triggers, and continuously refreshes a flat 0 V baseline.
-    - **Repeat Mode Disconnected**: The scope does **not** auto-trigger. It holds the last acquired waveform frozen on screen, the trigger status shows `Waiting`, and no screen updates occur.
+    - **Repeat Mode Disconnected**: The scope does **not** auto-trigger. It holds the last acquired waveform frozen on screen, and no screen updates occur.
     - Upon reconnecting the cable in `Repeat` mode, the scope resumes real-time triggered sweeps instantaneously.
   - **Actual Result**: [ Pass / Fail ]
   - **Pass Criteria**: Auto mode provides continuous live scanning during signal loss; Repeat mode strictly enforces trigger condition qualification.

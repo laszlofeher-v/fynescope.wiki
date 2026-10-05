@@ -104,7 +104,6 @@ Each digital port features an independent hardware voltage threshold comparator:
 ## Visual Indicators & Alerts
 
 - **Digital Filter Warning (⚠️)**: A warning icon is displayed next to a channel's label whenever a digital filter (Lowpass, Highpass, Bandpass, or Bandstop) is actively filtering that channel's data, alerting you that the displayed waveform is digitally modified.
-- **Trigger State Indicators**: Real-time status shows whether the scope is `Waiting`, `Ready`, `Triggered`, or `Auto`.
 - **Channel Clipping / Overvoltage**: Visual cues warn if an incoming signal exceeds the selected hardware input range.
 
 ---
