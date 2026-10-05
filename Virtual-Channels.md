@@ -23,7 +23,7 @@ The left pane shows a list of all defined virtual channels.
 |---|---|
 | **Name** | Identifier shown in the list. Saving with an existing name overwrites that channel. |
 | **Expression** | The math formula (see [Expression Syntax](#expression-syntax) below). |
-| **V/div** | Voltage range for the Y-axis scale, identical to the physical channel ranges. |
+| **Voltage Range** | Voltage range for the Y-axis scale, identical to the physical channel ranges. |
 | **Max / Min / Frq / T** | Read-only displays showing the measured maximum, minimum, frequency, and period (T) of the virtual channel. |
 | **Invert** | Flips the signal vertically. |
 | **Enable / Color** | A `CheckColorPick` widget. **Left-click** toggles the channel on/off. **Right-click** opens a color picker to choose the trace color. |

@@ -84,7 +84,7 @@ Before beginning the test suite, ensure the following prerequisites are met:
   - **Internal Generator (Fallback)**: Open **Gen** tab -> Waveform: `Sine`, Frequency: `1000 Hz`, Amplitude: `2000 mVpp`, Offset: `0 mV`.
   - **Oscilloscope Configuration**:
     - Main Tab: `f(t)`
-    - Channel A: Enabled (`CheckColorPick`), Scale: `500 mV/div`, Coupling: `DC`, Probe: `1X`, Invert: Off
+    - Channel A: Enabled (`CheckColorPick`), Scale: `±2 V`, Coupling: `DC`, Probe: `1X`, Invert: Off
     - Channel B: Disabled
     - Timebase: `500 µs/div`
     - Trigger: Mode `Auto`, Type `Simple`, Source `Ch A`, Direction `Rising`, Threshold `0 mV`
@@ -95,7 +95,7 @@ Before beginning the test suite, ensure the following prerequisites are met:
 - **Evaluation Phase**:
   - **Expected Outcome**:
     - Waveform displays as a stable, smooth sinusoidal wave rendered in Channel A's assigned color (default: Blue).
-    - Vertical peak-to-peak amplitude spans exactly **4.0 vertical divisions** (2.0 V / 0.5 V/div = 4 div), symmetrically extending 2 divisions above and 2 divisions below the center line.
+    - Vertical peak-to-peak amplitude spans exactly **4.0 vertical divisions** (2.0 Vpp on ±2 V range = 4 div), symmetrically extending 2 divisions above and 2 divisions below the center line.
     - Horizontal period of 1 cycle (T = 1 / 1 kHz = 1 ms) spans exactly **2.0 horizontal divisions** (1 ms / 500 µs/div = 2 div). Across the 10-division graticule, exactly 5 full cycles are visible.
   - **Actual Result**: [ Pass / Fail ]
   - **Pass Criteria**: Continuous live sweep with <= ± 2% vertical and horizontal visual deviation from graticule marks.
@@ -131,7 +131,7 @@ Before beginning the test suite, ensure the following prerequisites are met:
   - **External Generator (Preferred)**: Configure for Manual Single Burst (or pulse), 1 cycle of 1 kHz Sine, 2.0 Vpp. Connect to Ch A. Alternatively, leave generator in continuous mode but keep output switched OFF initially.
   - **Internal Generator (Fallback)**: In **Gen** tab, configure a 1 kHz Sine wave at 2.0 Vpp, but set amplitude to 0 mV (or disable) before arming.
   - **Oscilloscope Configuration**:
-    - Channel A: `500 mV/div`, Coupling: `DC`
+    - Channel A: `±2 V`, Coupling: `DC`
     - Timebase: `500 µs/div`
     - Trigger Panel: Mode set to `Single`, Type `Simple`, Source `Ch A`, Direction `Rising`, Threshold `+500 mV`.
 - **Run Phase**:
@@ -154,7 +154,7 @@ Before beginning the test suite, ensure the following prerequisites are met:
 
 ---
 
-#### TC-FT-04: Vertical Scale Sensitivity & Dynamic Range (V/div)
+#### TC-FT-04: Vertical Scale Sensitivity & Dynamic Range (Voltage Range)
 *Validates input amplifier gain stages, ADC dynamic range scaling, and graticule division scaling.*
 
 - **Preparation Phase**:
@@ -163,22 +163,22 @@ Before beginning the test suite, ensure the following prerequisites are met:
   - **Oscilloscope Configuration**: Timebase `200 µs/div`, Trigger `Auto`, Ch A Coupling `DC`.
 - **Run Phase**:
   1. Open the **Channels** tab in the right-hand panel.
-  2. Sequentially change the **V/div** selector for Channel A through the following ranges:
-     - `100 mV/div`
-     - `200 mV/div`
-     - `500 mV/div`
-     - `1 V/div`
-     - `2 V/div`
+  2. Sequentially change the **Voltage Range** selector for Channel A through the following ranges:
+     - `±200 mV`
+     - `±500 mV`
+     - `±1 V`
+     - `±2 V`
+     - `±5 V`
   3. At each range setting, observe the peak-to-peak height of the waveform relative to the grid divisions.
 - **Evaluation Phase**:
   - **Expected Outcome**:
-    | Range (V/div) | Expected Peak-to-Peak Height | Visual Confirmation Checkpoint |
+    | Range (Voltage Range) | Expected Peak-to-Peak Height | Visual Confirmation Checkpoint |
     |---|---|---|
-    | `100 mV/div` | 10.0 divisions (exceeds 8-div screen) | Traces reach top/bottom rails; overvoltage/clipping warning indicator active |
-    | `200 mV/div` | Exactly 5.0 divisions | Crest at +2.5 div, trough at -2.5 div |
-    | `500 mV/div` | Exactly 2.0 divisions | Crest at +1.0 div, trough at -1.0 div |
-    | `1 V/div` | Exactly 1.0 division | Crest at +0.5 div, trough at -0.5 div |
-    | `2 V/div` | Exactly 0.5 division | Signal visibly compressed around center line |
+    | `±200 mV` | 20.0 divisions (exceeds 8-div screen) | Traces reach top/bottom rails; overvoltage/clipping warning indicator active |
+    | `±500 mV` | Exactly 8.0 divisions | Crest at +4.0 div, trough at -4.0 div |
+    | `±1 V` | Exactly 4.0 divisions | Crest at +2.0 div, trough at -2.0 div |
+    | `±2 V` | Exactly 2.0 divisions | Crest at +1.0 div, trough at -1.0 div |
+    | `±5 V` | Exactly 0.8 division | Signal visibly compressed around center line |
   - **Actual Result**: [ Pass / Fail ]
   - **Pass Criteria**: Waveform height matches expected divisions within ± 2% at all ranges; no rendering distortion or clipping bugs outside expected ADC saturation.
 
@@ -191,7 +191,7 @@ Before beginning the test suite, ensure the following prerequisites are met:
   - **External Generator (Preferred)**: Sine wave, 1.00 kHz, 1.00 Vpp with a +2.00 V DC offset (Vhigh = +2.5 V, Vlow = +1.5 V). Connect to Ch A.
   - **Internal Generator (Fallback)**: **Gen** tab -> Sine, 1000 Hz, Amplitude: `1000 mVpp`, Offset: `+2000 mV`.
   - **Oscilloscope Configuration**:
-    - Channel A: Scale `1 V/div`, Invert: Off, Offset: `0.0 V`
+    - Channel A: Scale `±5 V`, Invert: Off, Offset: `0.0 V`
     - Timebase: `500 µs/div`, Trigger: Mode `Auto`, Threshold `+2000 mV`
 - **Run Phase**:
   1. In the Channel A controls, ensure Coupling is set to **`DC`**.
@@ -214,7 +214,7 @@ Before beginning the test suite, ensure the following prerequisites are met:
 
 - **Preparation Phase**:
   - Input: 1 kHz Sine, 1.0 Vpp, 0 V offset on Channel A.
-  - Oscilloscope: Ch A `500 mV/div`, Timebase `500 µs/div`, centered on screen.
+  - Oscilloscope: Ch A `±2 V`, Timebase `500 µs/div`, centered on screen.
 - **Run Phase**:
   1. Hover the mouse cursor over the `chA` channel label on the left margin.
   2. Left-click and drag the label vertically upward by approximately 2 divisions (+1.0 V).
@@ -237,7 +237,7 @@ Before beginning the test suite, ensure the following prerequisites are met:
 - **Preparation Phase**:
   - **External Generator (Preferred)**: Ramp Up (Sawtooth) waveform, 1.00 kHz, 2.00 Vpp, 0 V offset. (A slow rising ramp followed by an abrupt vertical drop). Connect to Ch A.
   - **Internal Generator (Fallback)**: **Gen** tab -> Waveform: `RampUp`, Frequency: `1000 Hz`, Amplitude: `2000 mVpp`.
-  - **Oscilloscope Configuration**: Ch A `500 mV/div`, Timebase `500 µs/div`, Trigger `Auto`, Direction `Rising`.
+  - **Oscilloscope Configuration**: Ch A `±2 V`, Timebase `500 µs/div`, Trigger `Auto`, Direction `Rising`.
 - **Run Phase**:
   1. Observe the normal Ramp Up waveform on screen (gradual rising slope from left to right, sharp vertical falling edge).
   2. In the Channel A controls panel, check the **`Inv`** checkbox.
@@ -259,17 +259,17 @@ Before beginning the test suite, ensure the following prerequisites are met:
 - **Preparation Phase**:
   - **External Generator (Preferred)**: Sine wave, 1.00 kHz, 2.00 Vpp. Connect to Ch A using a standard passive probe switched to **1X** (or direct BNC).
   - **Internal Generator (Fallback)**: **Gen** tab -> Sine, 1000 Hz, 2000 mVpp.
-  - **Oscilloscope Configuration**: Ch A Scale `500 mV/div`, Timebase `500 µs/div`.
+  - **Oscilloscope Configuration**: Ch A Scale `±2 V`, Timebase `500 µs/div`.
 - **Run Phase**:
-  1. Note the current voltage per division (`500 mV/div`). The 2.0 Vpp signal spans 4 divisions.
+  1. Note the current voltage per division (`±2 V`). The 2.0 Vpp signal spans 4 divisions.
   2. Toggle the **`X10`** checkbox in the Channel A panel.
   3. Inspect the voltage range indicator, vertical graticule labels, and cursor values.
   4. If using a physical 10:1 probe, switch the probe hardware slider to 10X and set generator to 20.0 Vpp to verify real high-voltage scaling.
 - **Evaluation Phase**:
   - **Expected Outcome**:
     - Enabling **`X10`** multiplies all voltage calculations and label scales by 10.
-    - The displayed scale transitions from `500 mV/div` to `5 V/div`.
-    - With a 2 Vpp input (1X physical), the trace contracts to 0.4 divisions. With a physical 10X probe and 20 Vpp input, the trace spans exactly 4 divisions (20 V / 5 V/div = 4 div).
+    - The displayed scale transitions from `±2 V` to `±20 V`.
+    - With a 2 Vpp input (1X physical), the trace contracts to 0.4 divisions. With a physical 10X probe and 20 Vpp input, the trace spans exactly 4 divisions (20 Vpp on ±20 V range = 4 div).
   - **Actual Result**: [ Pass / Fail ]
   - **Pass Criteria**: Voltage labels, cursor measurements, and raster scale adapt seamlessly by 10x.
 
@@ -287,8 +287,8 @@ Before beginning the test suite, ensure the following prerequisites are met:
     - **Gen** tab -> Ch A: `Sine`, 1000 Hz, 2000 mVpp.
     - **Gen** tab -> Ch B: `Square`, 1000 Hz, 1000 mVpp, Phase: 90^°.
   - **Oscilloscope Configuration**:
-    - Channel A: Enabled, `500 mV/div`, Coupling `DC`, Color: Blue
-    - Channel B: Enabled, `200 mV/div`, Coupling `DC`, Color: Red/Amber
+    - Channel A: Enabled, `±2 V`, Coupling `DC`, Color: Blue
+    - Channel B: Enabled, `±1 V`, Coupling `DC`, Color: Red/Amber
     - Timebase: `500 µs/div`, Trigger: Source `Ch A`
 - **Run Phase**:
   1. Verify both Channel A and Channel B are enabled in the Channels panel.
@@ -297,8 +297,8 @@ Before beginning the test suite, ensure the following prerequisites are met:
 - **Evaluation Phase**:
   - **Expected Outcome**:
     - Both waveforms render simultaneously on the `f(t)` raster in real time without flicker or channel interleaving errors.
-    - Channel A displays 4 divisions peak-to-peak (2.0 V / 0.5 V/div).
-    - Channel B displays 5 divisions peak-to-peak (1.0 V / 0.2 V/div).
+    - Channel A displays 4 divisions peak-to-peak (2.0 V / ±2 V range).
+    - Channel B displays 5 divisions peak-to-peak (1.0 Vpp on ±1 V range).
     - The 90^° phase difference is clearly visible (Ch B square wave transitions at the zero-crossing / peak of Ch A sine wave).
     - Switching trigger source locks stabilization to the respective channel.
   - **Actual Result**: [ Pass / Fail ]
@@ -316,7 +316,7 @@ Before beginning the test suite, ensure the following prerequisites are met:
 - **Preparation Phase**:
   - **External Generator (Preferred)**: Sine wave, 10.00 kHz (T = 100.0 µs), 2.00 Vpp, 0 V offset. Connect to Ch A.
   - **Internal Generator (Fallback)**: **Gen** tab -> Sine, 10000 Hz, 2000 mVpp.
-  - **Oscilloscope Configuration**: Ch A `500 mV/div`, Coupling `DC`, Trigger `Auto` on Ch A.
+  - **Oscilloscope Configuration**: Ch A `±2 V`, Coupling `DC`, Trigger `Auto` on Ch A.
 - **Run Phase**:
   1. Open the **Time Division** panel on the right.
   2. Adjust the timebase through the following steps:
@@ -346,7 +346,7 @@ Before beginning the test suite, ensure the following prerequisites are met:
 - **Preparation Phase**:
   - **External Generator (Preferred)**: Fast Sine wave near Nyquist limit relative to displayed timebase (e.g., 5.00 MHz sine wave on a 50 ns/div or 20 ns/div timebase, capturing approximately 4–6 discrete samples per period).
   - **Internal Generator (Fallback)**: **Gen** tab -> Sine, 5 MHz (or highest available frequency in demo mode) on fast timebase (`20 ns/div` or `50 ns/div`).
-  - **Oscilloscope Configuration**: Ch A `500 mV/div`, Trigger `Simple` `Rising` on Ch A.
+  - **Oscilloscope Configuration**: Ch A `±2 V`, Trigger `Simple` `Rising` on Ch A.
 - **Run Phase**:
   1. Locate the **Interpolation** mode selector in the Time Division panel.
   2. Select **`Dot`** mode and inspect the waveform.
@@ -368,7 +368,7 @@ Before beginning the test suite, ensure the following prerequisites are met:
 - **Preparation Phase**:
   - **External Generator (Preferred)**: 1.00 kHz Sine wave (1.0 Vpp) with added random broadband noise (or connect a secondary high-frequency noise source via BNC summing). Connect to Ch A.
   - **Internal Generator (Fallback)**: **Gen** tab -> Sine, 1000 Hz, 1000 mVpp, Noise: `200 mV`.
-  - **Oscilloscope Configuration**: Ch A `200 mV/div`, Timebase `1 ms/div`, Trigger `Auto`.
+  - **Oscilloscope Configuration**: Ch A `±1 V`, Timebase `1 ms/div`, Trigger `Auto`.
 - **Run Phase**:
   1. In the Time Division panel, locate the **Resolution Mode** selector.
   2. Select **`Normal`** and observe the noisy waveform trace thickness.
@@ -395,7 +395,7 @@ Before beginning the test suite, ensure the following prerequisites are met:
 - **Preparation Phase**:
   - **External Generator (Preferred)**: Triangle wave (or asymmetric pulse), 1.00 kHz, 2.00 Vpp, 0 V offset. Connect to Ch A.
   - **Internal Generator (Fallback)**: **Gen** tab -> Triangle, 1000 Hz, 2000 mVpp.
-  - **Oscilloscope Configuration**: Ch A `500 mV/div`, Timebase `200 µs/div`, Trigger Mode `Repeat` (Normal), Type `Simple`, Level `0 mV`.
+  - **Oscilloscope Configuration**: Ch A `±2 V`, Timebase `200 µs/div`, Trigger Mode `Repeat` (Normal), Type `Simple`, Level `0 mV`.
 - **Run Phase**:
   1. In the Trigger controls, set **Direction** to **`Rising`** (↗).
   2. Observe the waveform crossing point at the horizontal trigger marker (center graticule line).
@@ -416,7 +416,7 @@ Before beginning the test suite, ensure the following prerequisites are met:
 
 - **Preparation Phase**:
   - Input: 1 kHz Sine wave, 2.00 Vpp (peaks at +1.0 V and -1.0 V), 0 V offset on Ch A.
-  - Oscilloscope: Ch A `500 mV/div`, Timebase `200 µs/div`, Trigger Mode `Repeat`, Type `Simple`, Direction `Rising`.
+  - Oscilloscope: Ch A `±2 V`, Timebase `200 µs/div`, Trigger Mode `Repeat`, Type `Simple`, Direction `Rising`.
 - **Run Phase**:
   1. Locate the yellow trigger level arrow handle on the right edge of the `f(t)` raster.
   2. Left-click and drag the trigger arrow upward from 0 V to +500 mV (+1 division).
@@ -442,7 +442,7 @@ Before beginning the test suite, ensure the following prerequisites are met:
   - **External Generator (Preferred)**: 1.00 kHz Sine wave (1.0 Vpp) with 100 mVpp high-frequency noise injected. Connect to Ch A.
   - **Internal Generator (Fallback)**: **Gen** tab -> Sine, 1000 Hz, 1000 mVpp, Noise: `100 mV`.
   - **Oscilloscope Configuration**:
-    - Ch A `200 mV/div`, Timebase `200 µs/div`
+    - Ch A `±1 V`, Timebase `200 µs/div`
     - Trigger Type: `Advanced`, Mode: `Repeat`, Source: `Ch A`, Threshold: `0 mV`
 - **Run Phase**:
   1. With standard (minimal) hysteresis, observe the trigger stability. Note any false trigger jitter caused by noise riding on the zero crossing.
@@ -467,7 +467,7 @@ Before beginning the test suite, ensure the following prerequisites are met:
 - **Preparation Phase**:
   - **External Generator (Preferred)**: Fast pulse train, 100 Hz, 10 µs pulse width, 2 Vpp. Connect to Ch A.
   - **Internal Generator (Fallback)**: **Gen** tab -> Square, 100 Hz, 2000 mVpp.
-  - **Oscilloscope Configuration**: Ch A `500 mV/div`, Timebase `100 µs/div`, Trigger `Simple` `Rising` on Ch A.
+  - **Oscilloscope Configuration**: Ch A `±2 V`, Timebase `100 µs/div`, Trigger `Simple` `Rising` on Ch A.
 - **Run Phase**:
   1. Note the default horizontal trigger point marker (typically centered at 50% screen width).
   2. Click and drag the horizontal trigger marker across the time axis:
@@ -517,7 +517,7 @@ Before beginning the test suite, ensure the following prerequisites are met:
 
 - **Preparation Phase**:
   - Input: 1.00 kHz Sine wave (T = 1.000 ms), 2.00 Vpp (+1.00 V peak, -1.00 V trough), 0 V offset on Ch A.
-  - Oscilloscope: Ch A `500 mV/div`, Timebase `200 µs/div`, Trigger `Simple` `Rising` at 0 mV.
+  - Oscilloscope: Ch A `±2 V`, Timebase `200 µs/div`, Trigger `Simple` `Rising` at 0 mV.
 - **Run Phase**:
   1. Position the mouse pointer over the active `f(t)` raster.
   2. **Right-click and hold** the mouse button.
@@ -548,7 +548,7 @@ Before beginning the test suite, ensure the following prerequisites are met:
 
 - **Preparation Phase**:
   - Input: 1.00 kHz Sine wave (T = 1.000 ms), 2.00 Vpp, 0 V offset on Ch A.
-  - Oscilloscope: Ch A `500 mV/div`, Timebase `200 µs/div`, Trigger locked.
+  - Oscilloscope: Ch A `±2 V`, Timebase `200 µs/div`, Trigger locked.
 - **Run Phase**:
   1. Hover mouse over the first positive peak (Cycle 1).
   2. Press and hold **`Shift`**, then **Right-click**.
@@ -603,7 +603,7 @@ Before beginning the test suite, ensure the following prerequisites are met:
 - **Preparation Phase**:
   - **External Generator (Preferred)**: 10.00 kHz Square wave (or burst), 2.00 Vpp. Connect to Ch A.
   - **Internal Generator (Fallback)**: **Gen** tab -> Square, 10000 Hz, 2000 mVpp.
-  - **Oscilloscope Configuration**: Ch A `500 mV/div`, Main Timebase `50 µs/div` (displays 5 cycles).
+  - **Oscilloscope Configuration**: Ch A `±2 V`, Main Timebase `50 µs/div` (displays 5 cycles).
 - **Run Phase**:
   1. Locate the **Magnifier Icon** button next to the timebase selector on the top toolbar.
   2. Left-click the Magnifier button.
@@ -653,7 +653,7 @@ Before beginning the test suite, ensure the following prerequisites are met:
 - **Preparation Phase**:
   - **External Generator (Preferred)**: Frequency-modulated (FM) sine wave, or sine wave with periodic amplitude modulation (AM), or clock signal with intentional timing jitter. Connect to Ch A.
   - **Internal Generator (Fallback)**: **Gen** tab -> Sine, 1000 Hz, 1000 mVpp, Phase Noise: `30°`.
-  - **Oscilloscope Configuration**: Ch A `200 mV/div`, Timebase `200 µs/div`, Trigger `Simple` `Rising`.
+  - **Oscilloscope Configuration**: Ch A `±1 V`, Timebase `200 µs/div`, Trigger `Simple` `Rising`.
 - **Run Phase**:
   1. Observe the default non-persistent display for 5 seconds (each sweep clears the previous sweep immediately).
   2. In the Channel A controls, check the **`Pers`** (Persistence) checkbox.
@@ -760,8 +760,8 @@ The **`f(v)`** display mode plots the instantaneous voltage of one or more input
   - **Oscilloscope Configuration**:
     - Select the **`f(v)`** tab on the main display.
     - In the right-hand `f(v)` panel:
-      - Channel A: `Enabled` checked, `X-Axis` radio checked, Range: `500 mV/div`.
-      - Channel B: `Enabled` checked, `X-Axis` unchecked (Y-axis), Range: `500 mV/div`.
+      - Channel A: `Enabled` checked, `X-Axis` radio checked, Range: `±2 V`.
+      - Channel B: `Enabled` checked, `X-Axis` unchecked (Y-axis), Range: `±2 V`.
 - **Run Phase**:
   1. Switch to the `f(v)` tab.
   2. Observe the shape, angle, and thickness of the rendered trace.
@@ -770,7 +770,7 @@ The **`f(v)`** display mode plots the instantaneous voltage of one or more input
   - **Expected Outcome**:
     - The display collapses into a single, sharp **straight diagonal line** passing through the origin (0, 0).
     - The line extends from the bottom-left quadrant (-1.0 Vx, -1.0 Vy) to the top-right quadrant (+1.0 Vx, +1.0 Vy) at an exact +45^° angle (y = x).
-    - The diagonal line spans exactly 4.0 divisions horizontally (2 V / 0.5 V/div) and 4.0 divisions vertically (2 V / 0.5 V/div).
+    - The diagonal line spans exactly 4.0 divisions horizontally (2 Vpp on ±2 V range) and 4.0 divisions vertically (2 Vpp on ±2 V range).
     - The trace displays zero opening or loop area (indicating 0^° phase error).
   - **Actual Result**: [ Pass / Fail ]
   - **Pass Criteria**: Straight line at 45^° ± 1^°; zero enclosed ellipse area.
@@ -790,17 +790,17 @@ The **`f(v)`** display mode plots the instantaneous voltage of one or more input
     - **Gen** tab -> Ch B: `Sine`, 1000 Hz, 2000 mVpp, Phase: 90^°.
   - **Oscilloscope Configuration**:
     - Mode: `f(v)` tab
-    - Ch A: Enabled, `X-Axis` checked, `500 mV/div`
-    - Ch B: Enabled, `500 mV/div`
+    - Ch A: Enabled, `X-Axis` checked, `±2 V`
+    - Ch B: Enabled, `±2 V`
 - **Run Phase**:
   1. Observe the Lissajous pattern rendered in the `f(v)` central raster.
   2. Verify vertical and horizontal dimensions across the grid.
-  3. Change Ch B amplitude to 1.00 Vpp (or change Ch B scale to `1 V/div`).
+  3. Change Ch B amplitude to 1.00 Vpp (or change Ch B scale to `±5 V`).
 - **Evaluation Phase**:
   - **Expected Outcome**:
-    - At equal amplitudes (2.0 Vpp each) and equal scales (500 mV/div), the trace forms a **perfect circle** centered at (0, 0).
+    - At equal amplitudes (2.0 Vpp each) and equal scales (±2 V), the trace forms a **perfect circle** centered at (0, 0).
     - The circle has a diameter of exactly **4.0 divisions** along both the horizontal (X) and vertical (Y) axes.
-    - When Ch B amplitude is halved to 1.0 Vpp (or Ch B scale changed to 1 V/div), the circle smoothly deforms into a vertically compressed **symmetric ellipse** with major axis = 4.0 div (horizontal) and minor axis = 2.0 div (vertical), with axes parallel to the graticule grid lines.
+    - When Ch B amplitude is halved to 1.0 Vpp (or Ch B scale changed to ±5 V), the circle smoothly deforms into a vertically compressed **symmetric ellipse** with major axis = 4.0 div (horizontal) and minor axis = 2.0 div (vertical), with axes parallel to the graticule grid lines.
   - **Actual Result**: [ Pass / Fail ]
   - **Pass Criteria**: Perfect circle at 90^° with aspect ratio 1.00 ± 0.03; axes strictly orthogonal to the grid.
 
@@ -816,7 +816,7 @@ The **`f(v)`** display mode plots the instantaneous voltage of one or more input
   - **Internal Generator (Fallback)**:
     - **Gen** tab -> Ch A: `Sine`, 1000 Hz, 2000 mVpp, Phase: 0^°.
     - **Gen** tab -> Ch B: `Sine`, 1000 Hz, 2000 mVpp, Phase: 180^°.
-  - **Oscilloscope Configuration**: `f(v)` tab, Ch A (X) `500 mV/div`, Ch B (Y) `500 mV/div`.
+  - **Oscilloscope Configuration**: `f(v)` tab, Ch A (X) `±2 V`, Ch B (Y) `±2 V`.
 - **Run Phase**:
   1. Observe the orientation of the line in the `f(v)` display.
   2. Verify line linearity and absence of phase loop opening.
@@ -840,7 +840,7 @@ The **`f(v)`** display mode plots the instantaneous voltage of one or more input
   - **Internal Generator (Fallback)**:
     - **Gen** tab -> Ch A: `Sine`, 1000 Hz, 2000 mVpp, Phase: 0^°.
     - **Gen** tab -> Ch B: `Sine`, 2000 Hz, 2000 mVpp, Phase: 90^°.
-  - **Oscilloscope Configuration**: `f(v)` tab, Ch A (X) `500 mV/div`, Ch B (Y) `500 mV/div`.
+  - **Oscilloscope Configuration**: `f(v)` tab, Ch A (X) `±2 V`, Ch B (Y) `±2 V`.
 - **Run Phase**:
   1. Observe the complex Lissajous curve on screen.
   2. In the generator, adjust Ch B phase from 90^° to 0^°, then to 45^°.
@@ -863,7 +863,7 @@ The **`f(v)`** display mode plots the instantaneous voltage of one or more input
 
 - **Preparation Phase**:
   - Input: Ch A = 1 kHz Sine (1.0 Vpp), Ch B = 1 kHz Sine (2.0 Vpp), 90^° phase shift.
-  - Oscilloscope: `f(v)` tab, Ch A currently set as `X-Axis`. Both channels on `500 mV/div`.
+  - Oscilloscope: `f(v)` tab, Ch A currently set as `X-Axis`. Both channels on `±2 V`.
 - **Run Phase**:
   1. Observe the horizontal ellipse (Ch A is horizontal with 2 div width; Ch B is vertical with 4 div height).
   2. In the `f(v)` panel, click the **`X-Axis`** checkbox on **Channel B**.
@@ -878,25 +878,25 @@ The **`f(v)`** display mode plots the instantaneous voltage of one or more input
 
 ---
 
-#### TC-FV-06: Independent Channel Voltage Scaling (V/div)
+#### TC-FV-06: Independent Channel Voltage Scaling (Voltage Range)
 *Validates independent vertical and horizontal coordinate transformation in X-Y space.*
 
 - **Preparation Phase**:
   - Input: 1 kHz Sine on Ch A (2.0 Vpp) and Ch B (2.0 Vpp), 90^° phase shift (Circular Lissajous).
-  - Scope: `f(v)` tab, Ch A (X) `500 mV/div`, Ch B (Y) `500 mV/div` (displays 4x 4 div circle).
+  - Scope: `f(v)` tab, Ch A (X) `±2 V`, Ch B (Y) `±2 V` (displays 4x 4 div circle).
 - **Run Phase**:
-  1. Change Ch A range dropdown from `500 mV/div` to `1 V/div`.
+  1. Change Ch A range dropdown from `±2 V` to `±5 V`.
   2. Observe the horizontal dimension of the circle.
-  3. Change Ch B range dropdown from `500 mV/div` to `200 mV/div`.
+  3. Change Ch B range dropdown from `±2 V` to `±1 V`.
   4. Observe the vertical dimension of the circle.
-  5. Restore both channels to `500 mV/div`.
+  5. Restore both channels to `±2 V`.
 - **Evaluation Phase**:
   - **Expected Outcome**:
-    - Changing Ch A to `1 V/div` compresses the pattern **strictly along the horizontal axis** from 4 div to 2 div (2 V / 1 V/div), leaving vertical height unaffected.
-    - Changing Ch B to `200 mV/div` expands the pattern **strictly along the vertical axis** from 4 div to 10 div (2 V / 0.2 V/div), reaching the top and bottom rails.
+    - Changing Ch A to `±5 V` compresses the pattern **strictly along the horizontal axis** from 4 div to 2 div (2 Vpp on ±5 V range), leaving vertical height unaffected.
+    - Changing Ch B to `±1 V` expands the pattern **strictly along the vertical axis** from 4 div to 10 div (2 Vpp on ±1 V range), reaching the top and bottom rails.
     - Each channel scales independently with zero orthogonal crosstalk.
   - **Actual Result**: [ Pass / Fail ]
-  - **Pass Criteria**: Axis dimensions scale strictly inversely proportional to selected V/div within <= ± 2%.
+  - **Pass Criteria**: Axis dimensions scale strictly inversely proportional to selected Voltage Range within <= ± 2%.
 
 ---
 
@@ -928,7 +928,7 @@ The **`f(v)`** display mode plots the instantaneous voltage of one or more input
 
 - **Preparation Phase**:
   - Input: 1 kHz Sine, 2.00 Vpp on Ch A (X) and Ch B (Y), 0^° phase shift (45^° diagonal line from -1V, -1V to +1V, +1V).
-  - Both channels on `500 mV/div`, centered at (0, 0).
+  - Both channels on `±2 V`, centered at (0, 0).
 - **Run Phase**:
   1. Position mouse over the top-right end of the diagonal line.
   2. **Right-click and hold** the mouse button.
@@ -986,7 +986,7 @@ The **`FFT`** (Fast Fourier Transform / Discrete Fourier Transform) engine trans
   - **Internal Generator (Fallback)**: **Gen** tab -> Sine, 10000 Hz, 2000 mVpp, Noise: `0 mV`.
   - **Oscilloscope Configuration**:
     - Select **`FFT`** tab on the main display.
-    - Channel A: Enabled, Range `500 mV/div`, Coupling `DC`, Probe `1X`.
+    - Channel A: Enabled, Range `±2 V`, Coupling `DC`, Probe `1X`.
     - Windowing: `Hann` (or `Blackman-Harris`).
     - Display Unit: `dBV`.
     - Frequency Scale: Linear or Log.
@@ -1013,7 +1013,7 @@ The **`FFT`** (Fast Fourier Transform / Discrete Fourier Transform) engine trans
   - **External Generator (Preferred)**: Symmetrical Square wave (50.0% duty cycle), 1.00 kHz, 2.00 Vpp, 0 V offset, fast rise time (< 20 ns). Connect to Ch A.
   - **Internal Generator (Fallback)**: **Gen** tab -> Square, 1000 Hz, 2000 mVpp.
   - **Oscilloscope Configuration**:
-    - `FFT` tab, Ch A `500 mV/div`.
+    - `FFT` tab, Ch A `±2 V`.
     - Windowing: `FlatTop` or `Hann`.
     - Display Unit: `dBV`.
     - Frequency Axis: Linear, Span encompassing up to 10 kHz.
@@ -1039,7 +1039,7 @@ The **`FFT`** (Fast Fourier Transform / Discrete Fourier Transform) engine trans
 - **Preparation Phase**:
   - **External Generator (Preferred)**: Sine wave at an asynchronous non-integer bin frequency: 10.333 kHz, 2.00 Vpp, 0 V offset. Connect to Ch A.
   - **Internal Generator (Fallback)**: **Gen** tab -> Sine, 10333 Hz, 2000 mVpp.
-  - **Oscilloscope Configuration**: `FFT` tab, Ch A `500 mV/div`, Unit `dBV`.
+  - **Oscilloscope Configuration**: `FFT` tab, Ch A `±2 V`, Unit `dBV`.
 - **Run Phase**:
   1. Open the **Window** selector dropdown in the `FFT` panel.
   2. Select **`Rectangular`** and observe the spectral skirts around the peak.
@@ -1069,7 +1069,7 @@ The **`FFT`** (Fast Fourier Transform / Discrete Fourier Transform) engine trans
 - **Preparation Phase**:
   - **External Generator (Preferred)**: Calibrated Sine wave, 1.00 kHz, 2.828 Vpp (1.000 Vrms). Connect to Ch A.
   - **Internal Generator (Fallback)**: **Gen** tab -> Sine, 1000 Hz, 2828 mVpp.
-  - **Oscilloscope Configuration**: `FFT` tab, Ch A Range `1 V/div` (Full Scale ≈ 8 Vpp), Window: `FlatTop`.
+  - **Oscilloscope Configuration**: `FFT` tab, Ch A Range `±5 V` (Full Scale ≈ 8 Vpp), Window: `FlatTop`.
 - **Run Phase**:
   1. In the `FFT` panel, locate the **Display Unit** dropdown.
   2. Sequentially select each unit:
@@ -1098,7 +1098,7 @@ The **`FFT`** (Fast Fourier Transform / Discrete Fourier Transform) engine trans
 
 - **Preparation Phase**:
   - Input: Multi-tone or square wave with harmonics spanning from 100 Hz to 50 kHz.
-  - Oscilloscope: `FFT` tab, Ch A `500 mV/div`, Unit `dBV`.
+  - Oscilloscope: `FFT` tab, Ch A `±2 V`, Unit `dBV`.
 - **Run Phase**:
   1. Locate the **Log/Lin** frequency scale toggle in the `FFT` panel.
   2. Toggle to **`Linear`** mode.
@@ -1120,7 +1120,7 @@ The **`FFT`** (Fast Fourier Transform / Discrete Fourier Transform) engine trans
 - **Preparation Phase**:
   - **External Generator (Preferred)**: Frequency sweep, 1 kHz to 20 kHz, Sweep time 2.0 s, Sine wave, 1.0 Vpp. Connect to Ch A.
   - **Internal Generator (Fallback)**: **Gen** tab -> Sweep mode: `Up`, Low: `1000 Hz`, High: `20000 Hz`, Step: `500 Hz`, Δ t: `0.05 s`.
-  - **Oscilloscope Configuration**: `FFT` tab, Ch A `500 mV/div`, Unit `dBV`.
+  - **Oscilloscope Configuration**: `FFT` tab, Ch A `±2 V`, Unit `dBV`.
 - **Run Phase**:
   1. Observe the sweeping peak in normal mode (a single spike moves horizontally across the raster, clearing each frame).
   2. In the `FFT` panel, check the **`Pers`** checkbox for Channel A.
@@ -1142,7 +1142,7 @@ The **`FFT`** (Fast Fourier Transform / Discrete Fourier Transform) engine trans
 
 - **Preparation Phase**:
   - Input: 5.00 kHz Sine wave, 2.00 Vpp (-3.0 dBV), 0 V offset on Ch A.
-  - Oscilloscope: `FFT` tab, Ch A `500 mV/div`, Unit `dBV`, Window: `FlatTop`.
+  - Oscilloscope: `FFT` tab, Ch A `±2 V`, Unit `dBV`, Window: `FlatTop`.
 - **Run Phase**:
   1. Move mouse cursor over the peak at 5.00 kHz.
   2. **Right-click and hold** the mouse button.
@@ -1205,7 +1205,7 @@ The **`FFT`** (Fast Fourier Transform / Discrete Fourier Transform) engine trans
   - **Internal Generator (Fallback)**:
     - **Gen** tab -> Ch A: `Sine`, 2000 Hz, 1000 mVpp.
     - **Gen** tab -> Ch B: `Sine`, 7000 Hz, 1000 mVpp.
-  - **Oscilloscope Configuration**: `FFT` tab, both Ch A and Ch B enabled, `500 mV/div`, Unit `dBV`.
+  - **Oscilloscope Configuration**: `FFT` tab, both Ch A and Ch B enabled, `±2 V`, Unit `dBV`.
 - **Run Phase**:
   1. Verify both Channel A (Blue) and Channel B (Red) checkboxes are enabled in the FFT panel.
   2. Observe the raster display.
@@ -1227,18 +1227,18 @@ The **`FFT`** (Fast Fourier Transform / Discrete Fourier Transform) engine trans
   - Low-amplitude signal: 10.0 kHz Sine, 50 mVpp (17.7 mVrms ≈ -35 dBV). Connect to Ch A.
   - Scope: `FFT` tab, Unit `dBV`, Window: `Hann`.
 - **Run Phase**:
-  1. Set Ch A range dropdown to **`2 V/div`** (High full-scale range).
+  1. Set Ch A range dropdown to **`±10 V`** (High full-scale range).
   2. Observe the noise floor level and the low-amplitude peak visibility.
   3. Step the Ch A range dropdown down through:
-     - `1 V/div`
-     - `500 mV/div`
-     - `100 mV/div`
-     - `50 mV/div` (Optimal full-scale sensitivity).
+     - `±5 V`
+     - `±2 V`
+     - `±500 mV`
+     - `±200 mV` (Optimal full-scale sensitivity).
   4. Observe how the noise floor responds at each step.
 - **Evaluation Phase**:
   - **Expected Outcome**:
-    - At `2 V/div`, the noise floor is relatively high (approx. -55 dBV) due to ADC quantization noise across the large input range. The 50 mVpp peak barely emerges above the floor.
-    - As the input range is stepped down to `50 mV/div`, the internal pre-amplifier gain increases.
+    - At `±10 V`, the noise floor is relatively high (approx. -55 dBV) due to ADC quantization noise across the large input range. The 50 mVpp peak barely emerges above the floor.
+    - As the input range is stepped down to `±200 mV`, the internal pre-amplifier gain increases.
     - The noise floor drops dramatically (down to -80 dBV or lower), while the signal peak remains rock-solid at -35 dBV.
     - Signal-to-Noise Ratio (SNR) improves by > 25 dB.
   - **Actual Result**: [ Pass / Fail ]
@@ -1284,8 +1284,8 @@ The **`f(f)`** mode executes automated, synchronized stepped frequency sweeps ac
     - In demo mode (`-demo` / `-sim`), internal loopback is routed automatically in software.
   - **Oscilloscope Configuration**:
     - Select **`f(f)`** tab on the main display.
-    - Channel A: `Enabled` checked, `Ref` radio checked, Range: `500 mV/div`.
-    - Channel B: `Enabled` checked, `Phase` checked, `Ref` unchecked, Range: `500 mV/div`.
+    - Channel A: `Enabled` checked, `Ref` radio checked, Range: `±2 V`.
+    - Channel B: `Enabled` checked, `Phase` checked, `Ref` unchecked, Range: `±2 V`.
     - Sweep Parameters:
       - `Start`: `100 Hz`
       - `Stop`: `100000 Hz` (100 kHz)
@@ -1443,9 +1443,9 @@ The **`f(f)`** mode executes automated, synchronized stepped frequency sweeps ac
   2. Watch the Channel B voltage range indicator in the panel as the sweep progresses into the deep stopband (> 10 kHz).
 - **Evaluation Phase**:
   - **Expected Outcome**:
-    - In the passband (0 dB, 2 Vpp), Ch B operates at `500 mV/div`.
-    - As the filter attenuates the signal below -20 dB (200 mVpp), the scope **automatically steps down** Ch B range to `100 mV/div`.
-    - When attenuation exceeds -40 dB (20 mVpp), the scope switches to `20 mV/div` or `10 mV/div`.
+    - In the passband (0 dB, 2 Vpp), Ch B operates at `±2 V`.
+    - As the filter attenuates the signal below -20 dB (200 mVpp), the scope **automatically steps down** Ch B range to `±500 mV`.
+    - When attenuation exceeds -40 dB (20 mVpp), the scope switches to `±100 mV` or `±50 mV`.
     - The measured transfer curve maintains clean signal fidelity without bottoming out prematurely into the ADC quantization noise floor, extending effective measurement dynamic range to > 75 dB.
   - **Actual Result**: [ Pass / Fail ]
   - **Pass Criteria**: Channel range steps down dynamically during signal attenuation without introducing discontinuity spikes on the Bode plot.
@@ -1545,7 +1545,7 @@ The **`f(f)`** mode executes automated, synchronized stepped frequency sweeps ac
 | **TC-FT-01** | Continuous Acquisition (Run) | `f(t)` Time | Engine / Raster | [ ] Ext / [ ] Int | | | |
 | **TC-FT-02** | Acquisition Freeze (Stop) | `f(t)` Time | State Machine | [ ] Ext / [ ] Int | | | |
 | **TC-FT-03** | Single-Shot Transient Capture | `f(t)` Time | Trigger / Memory | [ ] Ext / [ ] Int | | | |
-| **TC-FT-04** | Vertical Scale Sensitivity (V/div) | `f(t)` Time | Analog Gain / ADC | [ ] Ext / [ ] Int | | | |
+| **TC-FT-04** | Vertical Scale Sensitivity (Voltage Range) | `f(t)` Time | Analog Gain / ADC | [ ] Ext / [ ] Int | | | |
 | **TC-FT-05** | Coupling Modes (AC vs. DC) | `f(t)` Time | Front-End Filter | [ ] Ext / [ ] Int | | | |
 | **TC-FT-06** | Vertical Offset & Right-Click Reset | `f(t)` Time | Offset DAC / GUI | [ ] Ext / [ ] Int | | | |
 | **TC-FT-07** | Waveform Inversion (`Inv`) | `f(t)` Time | Math Pipeline | [ ] Ext / [ ] Int | | | |

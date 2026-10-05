@@ -78,7 +78,7 @@ Each digital port features an independent hardware voltage threshold comparator:
 ### Vertical Channel Positioning & Scaling
 - **Vertical Offset**: Click and drag or scroll with the mouse wheel on a channel label (e.g., `chA`, `chB`) to adjust its vertical position on the screen.
 - **Reset Offset**: **Right-click** directly on any channel label to instantly reset its vertical offset back to zero (center screen).
-- **V/div Scale**: Scroll on the voltage range dropdown or click to select vertical scales from 10 mV/div up to 20 V/div.
+- **Voltage Range**: Scroll on the voltage range dropdown or click to select vertical scales from ±20 mV up to ±20 V.
 
 ### Measurement Cursors & Persistent Markers
 - **Dynamic Measurement Cursor**: **Right-click** anywhere on the active waveform raster. A measurement cursor appears at that exact mouse position, displaying real-time time ($T$), voltage ($V$), and frequency ($F = 1/T$) coordinates.
