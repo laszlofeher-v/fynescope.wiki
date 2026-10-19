@@ -56,6 +56,7 @@ GET /api/help
 | `POST` | `/api/channels/{id}` | Updates channel parameters (enabled, range, coupling, invert) |
 | `POST` | `/api/channels/{id}/enable` | Enables specified channel |
 | `POST` | `/api/channels/{id}/disable` | Disables specified channel |
+| `GET` | `/api/virtual_channels` | Lists all configured virtual channels with math expressions and ranges |
 | `GET` | `/api/timebase` | Returns horizontal timebase, time/div, and sampling interval |
 | `POST` | `/api/timebase` | Configures horizontal timebase (`time_div`, `time_unit`) |
 | `GET` | `/api/trigger` | Returns current trigger source, mode, type, direction, threshold |
@@ -119,6 +120,25 @@ curl -k -u admin:secret123 -X POST https://localhost:8443/api/command   -H "Cont
 ---
 
 ### 3. Channels & Configuration
+
+#### `GET /api/virtual_channels`
+Returns an array describing all configured virtual channels and their math formulas.
+
+- **Access**: View or Admin
+- **Response**: `200 OK`
+```json
+[
+  {
+    "index": 0,
+    "name": "Diff",
+    "expression": "chA - chB",
+    "enabled": true,
+    "invert": false,
+    "range": "1V",
+    "range_mv": 1000
+  }
+]
+```
 
 #### `GET /api/channels`
 Returns an array of all available channels and their current settings:

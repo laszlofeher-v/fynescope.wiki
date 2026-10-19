@@ -39,4 +39,4 @@ In the demo generator panel, you can adjust the simulator's internal **Trigger C
 - **Fine-grained**: Evaluates the mathematical waveform function continuously at a sub-sample resolution. This is much more accurate for high-frequency signals relative to the sampling rate, but consumes more CPU power.
 
 ### Digital Port Pattern Generation (MSO Simulation)
-When running in demo mode with digital channels enabled on Port 0 (`D0`–`D7`) or Port 1 (`D8`–`D15`), the simulator synthesizes synchronized multi-bit digital test patterns. These digital bitstreams transition concurrently with the analog generators, allowing you to test mixed-signal time alignment, MSO digital triggers, and "D0 at Bottom" channel stacking without hardware probes.
+When running in demo mode with digital channels enabled on Port 0 (`D0`–`D7`) or Port 1 (`D8`–`D15`), the simulator synthesizes synchronized multi-bit digital test patterns. These digital bitstreams transition concurrently with the analog generators, allowing you to test mixed-signal time alignment, MSO digital triggers.

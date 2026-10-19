@@ -9,7 +9,7 @@ Fynescope provides a comprehensive suite of visualization panels, interactive co
 The main application window organizes display modes into dedicated tabs, accompanied by a context-sensitive control drawer on the right side:
 
 - **f(t) Time Domain**: The primary oscilloscope view showing analog waveforms and digital channels over time.
-  - Controls on the right configure timebase, interpolation (Linear or $\sin(x)/x$), trigger type and parameters, and per-channel vertical scales.
+  - Controls on the right configure timebase, interpolation (Linear or sin(x)/x), trigger type and parameters, and per-channel vertical scales.
   - Check the **Pers** checkbox to enable phosphor-style persistence, overlaying successive waveform sweeps.
 - **FFT Spectrum Analyzer**: Real-time Fast Fourier Transform converting captured time-domain signals into the frequency domain.
   - Supports both logarithmic and linear frequency X-axis scales.
@@ -25,7 +25,7 @@ The main application window organizes display modes into dedicated tabs, accompa
   - **RLC Filters (Demo Mode)**: Simulates physical Resistor-Inductor-Capacitor circuit topologies on simulated signals for interactive filter design and analysis.
 - **Decode**: Real-time protocol decoding for **UART** and **SPI** buses directly from analog signals. See [Protocol Decoding](Protocol-Decoding) for detailed setup.
 - **Gen / AWG**: Arbitrary Waveform Generator configuration. Allows selecting standard waveforms (Sine, Square, Triangle, Ramp, DC, Noise), loading on-screen channel buffers, or drawing custom shapes.
-- **Multiscope (`-multi`)**: Multi-instrument synchronization tab. Coordinate acquisition across multiple networked oscilloscopes, broadcast timebase/trigger/vertical parameters from a server to clients, and overlay remote waveforms onto the main $f(t)$ raster with interactive on-screen positioning. See [Multiscope](Multiscope) for complete setup instructions.
+- **Multiscope (`-multi`)**: Multi-instrument synchronization tab. Coordinate acquisition across multiple networked oscilloscopes, broadcast timebase/trigger/vertical parameters from a server to clients, and overlay remote waveforms onto the main f(t) raster with interactive on-screen positioning. See [Multiscope](Multiscope) for complete setup instructions.
 
 ---
 
@@ -81,12 +81,12 @@ Each digital port features an independent hardware voltage threshold comparator:
 - **Voltage Range**: Scroll on the voltage range dropdown or click to select vertical scales from ±20 mV up to ±20 V.
 
 ### Measurement Cursors & Persistent Markers
-- **Dynamic Measurement Cursor**: **Right-click** anywhere on the active waveform raster. A measurement cursor appears at that exact mouse position, displaying real-time time ($T$), voltage ($V$), and frequency ($F = 1/T$) coordinates.
+- **Dynamic Measurement Cursor**: **Right-click** anywhere on the active waveform raster. A measurement cursor appears at that exact mouse position, displaying real-time time (T), voltage (V), and frequency (F = 1/T) coordinates.
 - **Persistent Reference Point**: Hold **Shift + Right Click** to anchor a persistent reference marker.
 - **Differential Measurements (Δ)**: Placing subsequent reference points automatically calculates and displays the delta values:
   - **ΔT**: Time difference between markers.
   - **ΔV**: Voltage difference between markers.
-  - **ΔF**: Equivalent frequency ($1/\Delta T$).
+  - **ΔF**: Equivalent frequency (1/Delta T).
 - **Deleting Markers**: Hover the mouse over an existing reference marker and press the **Delete** or **Backspace** key on your keyboard to remove it.
 
 ### Trigger Controls
@@ -103,6 +103,12 @@ Each digital port features an independent hardware voltage threshold comparator:
 
 ## Visual Indicators & Alerts
 
+- **Trigger Status Indicator**: A high-visibility toolbar indicator adjacent to the Run/Stop button shows the real-time acquisition and trigger state:
+  - **`Trig'd`** (Green / Success): A genuine trigger event was detected and released the acquisition sweep.
+  - **`Wait`** (Orange / Warning): Acquisition is armed and actively waiting for a valid trigger event (in Repeat/Single mode).
+  - **`Auto`** (Orange / Warning): Acquisition is running in Auto sweep mode with an auto-trigger supported type (Simple, Advanced, Window) where an automatic trigger timeout forced sweep release because no valid trigger event occurred within the timeout period.
+  - **Note on Trigger Types**: Advanced trigger types that do not support hardware auto-trigger (Window PW, Window Dropout, Interval, Pulse Width, Dropout, Runt, Rise/Fall) display **`Wait`** instead of **`Auto`** while waiting for a trigger, even if the trigger mode is set to Auto.
+  - **`Stop`** (Red / Danger): Acquisition is halted/paused.
 - **Digital Filter Warning (⚠️)**: A warning icon is displayed next to a channel's label whenever a digital filter (Lowpass, Highpass, Bandpass, or Bandstop) is actively filtering that channel's data, alerting you that the displayed waveform is digitally modified.
 - **Channel Clipping / Overvoltage**: Visual cues warn if an incoming signal exceeds the selected hardware input range.
 

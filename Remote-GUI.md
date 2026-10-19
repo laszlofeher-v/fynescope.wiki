@@ -46,7 +46,7 @@ All communication uses **Go's `encoding/gob`** binary serialization over a persi
 
 - **Commands** flow client → server (fire-and-forget): `SetChannel`, `SetTrigger`, `SetGenerator`, `Stop`, `Shutdown`, etc.
 - **Queries** flow client → server with a round-trip response: `GetInfo`, `MinMaxValues`, `ChannelRanges`, `IsDemo`, etc.
-- **Telemetry** flows server → client continuously: acquired waveform buffers, ETS buffers, buffer resize notifications, and status messages.
+- **Telemetry** flows server → client continuously: acquired waveform buffers, ETS buffers, buffer resize notifications, status messages, and trigger state updates (`TriggerState`, reporting whether the capture was released by a hardware trigger or auto-trigger timeout).
 
 Queries are correlated with atomic 64-bit request IDs so multiple in-flight RPCs can coexist safely. All types are pre-registered with the gob codec at init time (see `netcontrol/registration.go`).
 

@@ -1,6 +1,6 @@
 Welcome to the **fynescope** wiki!
 
-`fynescope` is a cross-platform (Windows and Linux) graphical user interface and control application for PicoScope PC Oscilloscopes (specifically focusing on the PicoScope 2000A and 2000A MSO Series). It is written in Go, built on the [Fyne](https://fyne.io/) widget toolkit, and interfaces with hardware using the PicoScope 2000A SDK (`libps2000a`).
+`fynescope` is a cross-platform (Windows and Linux) graphical user interface and control application for PicoScope PC Oscilloscopes (specifically focusing on the PicoScope 2000B and 2000B MSO Series). It is written in Go, built on the [Fyne](https://fyne.io/) widget toolkit, and interfaces with hardware using the PicoScope 2000A SDK (`libps2000a`).
 
 Whether connected to physical hardware or running offline in simulated demo mode, `fynescope` delivers a fast, responsive, and feature-rich oscilloscope experience.
 
@@ -10,7 +10,8 @@ Whether connected to physical hardware or running offline in simulated demo mode
 
 Once the application is running, you can navigate between different visualization and control modes using the main tabs and toolbars:
 
-- **Time-Domain Oscilloscope `f(t)`**: Multi-channel waveform capture, vertical and time divisions, linear and $\sin(x)/x$ interpolation, persistence, and an independent **Time Zoom** window for simultaneous wide-scale and detail inspection.
+- **Time-Domain Oscilloscope `f(t)`**: Multi-channel waveform capture, vertical and time divisions, linear and
+sin(x)/x interpolation, persistence, and an independent **Time Zoom** window for simultaneous wide-scale and detail inspection.
 - **Mixed-Signal (MSO) Support**: Digital channel visualization (D0–D15) for MSO models (e.g., 2206B MSO), digital edge and pattern triggers, configurable logic thresholds (TTL, CMOS, ECL, or custom levels), and flexible channel stacking ("D0 at Bottom").
 - **Comprehensive Triggering**: Hardware and simulated support for Simple Edge, Advanced Edge, Window, Interval, Pulse Width, Window Pulse Width, Runt, Dropout, Window Dropout, Rise/Fall (Slew Rate), Logic, and Complex multi-channel triggers.
 - **Protocol Decoding**: Built-in serial protocol decoding for **UART** and **SPI** directly from captured analog signals, complete with inline frame token overlays and error flags.
@@ -20,7 +21,7 @@ Once the application is running, you can navigate between different visualizatio
 - **Virtual / Math Channels**: Create real-time computed channels from physical inputs using arbitrary mathematical expressions (e.g., `A + B`, `(A - B) / 2`, rectified signals, AM envelopes) evaluated sample-by-sample.
 - **Digital & Analog Filters**: Real-time low-pass, high-pass, band-pass, and band-stop digital filters (FIR/IIR) with Zero-Phase (FiltFilt) capability, plus simulated RLC filters in demo mode.
 - **Signal Generator / AWG**: Full control of built-in arbitrary waveform generators (sine, square, triangle, ramp, DC, noise, sweeps, and custom point/line drawing).
-- **Multiscope (Multi-Instrument Sync)**: Network multiple independent oscilloscopes over TCP (`-multi`). Synchronize timebase, common trigger, and vertical scales from a central server to client scopes, coordinate acquisition start/stop in lockstep, and stream remote waveforms to overlay directly on the central $f(t)$ raster.
+- **Multiscope (Multi-Instrument Sync)**: Network multiple independent oscilloscopes over TCP (`-multi`). Synchronize timebase, common trigger, and vertical scales from a central server to client scopes, coordinate acquisition start/stop in lockstep, and stream remote waveforms to overlay directly on the central f(t) raster.
 - **Remote GUI (TCP Client/Server)**: Run the full oscilloscope UI on a separate machine from the hardware. `fynescope-server` (headless, hardware-only) exposes the PicoScope over TCP; `fynescope-remote` (`-tags remote`) renders the complete Fyne GUI remotely with no SDK installation required.
 - **Remote HTTPS REST API**: Comprehensive REST API (`-apiport`, `-apiauth`) to query oscilloscope status, stream waveform data in JSON or CSV, adjust channel/timebase/trigger settings, compute measurements, capture screenshots, and execute commands.
 - **Live Web Stream & Voice Control**: Live MJPEG video streaming to any modern web browser with hands-free voice commands via the Web Speech API (`-webport`).
@@ -39,7 +40,7 @@ Once the application is running, you can navigate between different visualizatio
 - **[Web Server & Voice Control](Web-Server-and-Voice-Control)**: Live MJPEG streaming and hands-free voice control via Web Speech API (`-webport`, `-webport-novoice`).
 - **[Protocol Decoding](Protocol-Decoding)**: Configuring and running UART and SPI bus decoders from analog waveforms.
 - **[Virtual Channels](Virtual-Channels)**: Defining custom math channels using arbitrary mathematical expressions.
-- **[Resolution Increase](Resolution-Increase)**: Enhancing effective bit depth and preventing aliasing using Normal, Average, Decimate, and Envelope Detect (ED) oversampling modes.
+- **[Resolution Increase](Resolution-Increase)**: Enhancing effective bit depth and preventing aliasing using Normal, Average, Decimate, and Envelope Detect (ED) sampling modes.
 - **[Demo Mode](Demo-Mode)**: Exploring the application without hardware using pure-Go (`-demo`) or C-driver mock (`-sim`) simulation layers.
 - **[Generator Control (Demo)](Generator-Control-(Demo))**: Multi-channel simulated signal generators, noise injection, slew rates, and PRBS patterns.
 - **[Program Structure](Program-Structure)**: High-level architectural breakdown of the GUI presentation layer, control state machine scheduler, generic device interface, and CGo driver bindings.

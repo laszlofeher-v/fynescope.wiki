@@ -1,6 +1,6 @@
 # Limitations
 
-`fynescope` is a focused, open-source PC oscilloscope interface designed specifically for the PicoScope 2000A and 2000A MSO Series. It is developed and tested on **Ubuntu 24.04** and **Windows 10/11** using physical hardware (such as the PicoScope 2407B and 2206B MSO).
+`fynescope` is a focused, open-source PC oscilloscope interface designed specifically for the PicoScope 2000B and 2000B MSO Series. It is developed and tested on **Ubuntu 24.04** and **Windows 11** using physical hardware (such as the PicoScope 2407B and 2206B MSO).
 
 Compared to Pico Technology's official [PicoScope 7](https://www.picotech.com/oscilloscope/2000/picoscope-2000-overview) software suite, this page outlines current operational boundaries, intentional architectural trade-offs, and features that are not yet implemented.
 
@@ -8,14 +8,13 @@ Compared to Pico Technology's official [PicoScope 7](https://www.picotech.com/os
 
 ## Platform & Hardware
 
-- **PicoScope 2000A & 2000A MSO Series Only**: Hardware communication interfaces specifically with the `libps2000a` C SDK.
+- **PicoScope 2000B & 2000B MSO Series Only**: Hardware communication interfaces specifically with the `libps2000a` C SDK.
   - **Supported Models**: 2206B, 2206B MSO, 2207B, 2208B, 2405A, 2406B, 2407B, 2408B, and other 2000A/B/MSO variants.
   - **Unsupported Models**: Older 2000-series models (such as the 2104, 2105, 2202, 2203, 2204, 2205, 2204A, and 2205A) rely on the legacy `libps2000` driver and are **not** supported. While there are Go bindings present in the codebase for `libps3000(a)`, `libps4000(a)`, `libps5000(a)`, and `libps6000(a)`, they are not supported or tested. The build does not compile and does not link them.
 - **Mixed-Signal (MSO) Capabilities**:
   - Digital channels (D0–D15) are supported on MSO variants (e.g., 2206B MSO), including configurable logic thresholds (TTL, CMOS, ECL, User custom), digital edge/pattern triggers, and channel stacking.
   - However, digital protocol decoding directly over digital channels (D0–D15) is not yet supported; current protocol decoders (UART and SPI) operate on the analog channel waveform traces.
 - **No Native macOS Hardware Driver**: While the pure-Go frontend and simulator can be compiled and run on macOS using `-tags=demo`, native hardware acquisition via `libps2000a` is supported and tested only on **Linux** and **Windows**.
-- **Single Device Session**: The application interfaces with a single connected oscilloscope per instance. Multi-device synchronization is not supported.
 
 ---
 
@@ -32,7 +31,7 @@ Compared to Pico Technology's official [PicoScope 7](https://www.picotech.com/os
 
 ## Measurements & Automated Analysis
 
-- **Automated Parameter Set**: Basic waveform measurements (Vpp, Vmin, Vmax, Vmean, Vrms, frequency, period) are calculated and exposed via the UI and the HTTPS REST API (`/api/measurements`). PicoScope 7 offers dozens of additional automated statistical measurements (such as THD, SINAD, overshoot, preshoot, fall time, duty cycle, phase angle, and power factor).
+- **Automated Parameter Set**: Basic waveform measurements (Vmin, Vmax, frequency, period) are calculated and exposed via the UI and the HTTPS REST API (`/api/measurements`). PicoScope 7 offers dozens of additional automated statistical measurements (such as THD, SINAD, overshoot, preshoot, fall time, duty cycle, phase angle, and power factor).
 - **No DeepMeasure**: Cycle-by-cycle automated parameter extraction and statistical distribution analysis across millions of waveform cycles is not implemented.
 - **No Mask Limit Testing**: Automated pass/fail mask limit testing against tolerance bands is not supported.
 - **Virtual Channels**: Virtual channels support arbitrary mathematical expressions (`+`, `-`, `*`, `/`, trigonometric, logarithmic, exponential, and power functions) evaluated sample-by-sample on physical channels (`A`–`D`). Expression-based integration, differentiation, FFT-domain operations, and referencing other virtual channels are not yet supported.

@@ -11,15 +11,23 @@ This document specifies the standard manual functional test procedures for valid
 Manual functional testing validates real-world operator interactions, graphical rendering fidelity, hardware acquisition control, measurement accuracy, and user experience under representative operating conditions.
 
 ### Test Step Structure
+
 To ensure reproducibility and unambiguous validation, every test case strictly adheres to a three-phase structure:
 
 1. **Preparation Phase**:
+
    - Setting up signal generation parameters (waveform, frequency, amplitude, offset, termination).
    - Physical cabling and routing to oscilloscope channel inputs.
    - Initial oscilloscope configuration (timebase, vertical range, coupling, probe attenuation, trigger settings).
+
+   > [!NOTE]
+   > Where a `Simple` trigger is configured in the preparation phase, if the noisy signal is not synchronized, set an `Advanced` trigger with the hysteresis needed for synchronisation.
+   >
 2. **Run Phase**:
+
    - Explicit step-by-step operator actions in the user interface (clicking controls, dragging interactive markers, scrolling numeric wheels, adjusting scales, triggering acquisitions).
 3. **Evaluation Phase**:
+
    - Direct comparison between the **Expected Outcome** and the **Actual Result**.
    - Clear Pass/Fail criteria with explicit visual cues and quantitative tolerance bounds (e.g., division counts, graticule alignment, numerical cursor readouts).
 
@@ -38,14 +46,17 @@ Accurate functional testing requires an input stimulus. `fynescope` supports two
 ```
 
 ### Preferred Source: External (Non-Internal) Function Generator
+
 > [!IMPORTANT]
-> **Why External is Preferred**: An external, standalone function/arbitrary waveform generator (e.g., Rigol DG, Siglent SDG, Keysight, or USB SCPI generator) is electrically and temporally independent of the oscilloscope host computer. It provides an uncoupled timebase reference, prevents internal ground bounce/DAC crosstalk from masking ADC defects, and exercises the physical BNC connectors, relay switches, and analog front-end amplifiers.
+> **Why External is Preferred**: An external, standalone function/arbitrary waveform generator (e.g., Rigol DG, Siglent SDG, Keysight etc.) is electrically and temporally independent of the oscilloscope host computer.
 
 - **Cabling**: Connect the generator's 50Ω output via a shielded 50Ω BNC coaxial cable directly to the PicoScope **Channel A** (and **Channel B** using a 50Ω BNC T-splitter or dual-channel generator outputs for multi-channel tests).
 - **Termination**: Use a 50Ω feed-through terminator at the oscilloscope input if operating above 10 MHz to avoid transmission line reflections. For low-frequency tests (< 1 MHz), high-impedance 1 MΩ termination is standard.
 
 ### Fallback Source: Internal Function Generator
+
 If an external generator is not available, use the internal generator:
+
 1. **Physical Hardware PicoScope AWG**:
    - Connect a short BNC cable from the oscilloscope's front-panel **Gen** / **AWG** output BNC directly to **Channel A** (and **Channel B** via a BNC T-adapter).
    - Open the **Gen** tab in `fynescope` to configure frequency, amplitude, offset, and waveform types.
@@ -60,13 +71,14 @@ If an external generator is not available, use the internal generator:
 
 Before beginning the test suite, ensure the following prerequisites are met:
 
-| Item | Requirement / Description | Status |
-|---|---|---|
-| **Host System** | Linux (Ubuntu/Debian) or Windows (10/11) with OpenGL-compatible GPU | [ ] |
-| **Oscilloscope** | PicoScope 2000A / 2000A MSO Series (or `-demo` / `-sim` simulator) | [ ] |
-| **Signal Source** | **Preferred**: Standalone Function Generator (Sine, Square, Triangle, Ramp, DC)<br>**Fallback**: PicoScope Built-in AWG (or Demo Generator) | [ ] |
-| **Interconnects** | 2x 50Ω BNC cables, 1x BNC T-adapter, 2x 10:1 passive probes | [ ] |
-| **Software Build** | `fynescope` compiled with appropriate tags (`go build -o fynescope` or `-tags=demo`) | [ ] |
+
+| Item               | Requirement / Description                                                                                                                   | Status |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| **Host System**    | Linux (Ubuntu/Debian) or Windows (10/11) with OpenGL-compatible GPU                                                                         | [ ]    |
+| **Oscilloscope**   | PicoScope 2000B / 2000B MSO Series (or`-demo` / `-sim` simulator)                                                                           | [ ]    |
+| **Signal Source**  | **Preferred**: Standalone Function Generator (Sine, Square, Triangle, Ramp, DC)<br>**Fallback**: PicoScope Built-in AWG (or Demo Generator) | [ ]    |
+| **Interconnects**  | 2x 50Ω BNC cables, 1x BNC T-adapter, 2x 10:1 passive probes                                                                                | [ ]    |
+| **Software Build** | `fynescope` compiled with appropriate tags (`go build -o fynescope` or `-tags=demo`)                                                        | [ ]    |
 
 ---
 
@@ -77,10 +89,11 @@ Before beginning the test suite, ensure the following prerequisites are met:
 ---
 
 #### TC-FT-01: Continuous Acquisition & Live Refresh (Run Mode)
+
 *Validates continuous block acquisition, real-time waveform rendering, and graticule alignment.*
 
 - **Preparation Phase**:
-  - **External Generator (Preferred)**: Configure Sine wave, 1.00 kHz, 2.00 Vpp (0.707 Vrms), 0.0 V DC offset, high-Z load. Connect to Scope Ch A.
+  - **External Generator (Preferred)**: Configure Sine wave, 1.00 kHz, 2.00 Vpp (amplitude 1.00 V / 0.707 Vrms), 0.0 V DC offset, high-Z load. Connect to Scope Ch A.
   - **Internal Generator (Fallback)**: Open **Gen** tab -> Waveform: `Sine`, Frequency: `1000 Hz`, Amplitude: `2000 mVpp`, Offset: `0 mV`.
   - **Oscilloscope Configuration**:
     - Main Tab: `f(t)`
@@ -95,14 +108,17 @@ Before beginning the test suite, ensure the following prerequisites are met:
 - **Evaluation Phase**:
   - **Expected Outcome**:
     - Waveform displays as a stable, smooth sinusoidal wave rendered in Channel A's assigned color (default: Blue).
-    - Vertical peak-to-peak amplitude spans exactly **4.0 vertical divisions** (2.0 Vpp on ±2 V range = 4 div), symmetrically extending 2 divisions above and 2 divisions below the center line.
-    - Horizontal period of 1 cycle (T = 1 / 1 kHz = 1 ms) spans exactly **2.0 horizontal divisions** (1 ms / 500 µs/div = 2 div). Across the 10-division graticule, exactly 5 full cycles are visible.
+    - Vertical peak-to-peak amplitude spans exactly ** 2x2.5 vertical divisions** (2.0 Vpp on `±2 V` range =2x2.5 div across the 10-division / ±5 div vertical graticule, where 1 div = 400 mV).
+      > **Note**: Overflow error may occur depending on the exact amplitude value and possible noise.
+      >
+    - Horizontal period of 1 cycle (T = 1 / 1 kHz = 1 ms) spans exactly **2.0 horizontal divisions** (1 ms / 500 µs/div = 2 div). Across the 10-division horizontal graticule, exactly 5 full cycles are visible.
   - **Actual Result**: [ Pass / Fail ]
   - **Pass Criteria**: Continuous live sweep with <= ± 2% vertical and horizontal visual deviation from graticule marks.
 
 ---
 
 #### TC-FT-02: Acquisition Freeze & Buffer Inspection (Stop / Pause Mode)
+
 *Validates acquisition halting, waveform preservation, and post-freeze buffer inspection.*
 
 - **Preparation Phase**:
@@ -110,7 +126,7 @@ Before beginning the test suite, ensure the following prerequisites are met:
 - **Run Phase**:
   1. Left-click the **Play/Pause** button on the top toolbar to halt acquisition.
   2. Observe the icon state change.
-  3. Change the generator frequency on the physical generator to 2.00 kHz (or disable output).
+  3. Change the generator frequency on the physical generator to 2.00 kHz.
   4. Inspect the displayed waveform in `fynescope`.
   5. Left-click the **Play/Pause** button again to resume acquisition.
 - **Evaluation Phase**:
@@ -125,11 +141,12 @@ Before beginning the test suite, ensure the following prerequisites are met:
 ---
 
 #### TC-FT-03: Single-Shot Transient Capture (Single Sweep Mode)
+
 *Validates single-shot trigger arming, event qualification, buffer acquisition, and automatic stop transition.*
 
 - **Preparation Phase**:
-  - **External Generator (Preferred)**: Configure for Manual Single Burst (or pulse), 1 cycle of 1 kHz Sine, 2.0 Vpp. Connect to Ch A. Alternatively, leave generator in continuous mode but keep output switched OFF initially.
-  - **Internal Generator (Fallback)**: In **Gen** tab, configure a 1 kHz Sine wave at 2.0 Vpp, but set amplitude to 0 mV (or disable) before arming.
+  - **External Generator (Preferred)**: Configure for Manual Single Burst (or pulse), 1 cycle of 1 kHz Sine, 2.0 Vpp (amplitude 1.0 V). Connect to Ch A. Alternatively, leave generator in continuous mode but keep output switched OFF initially.
+  - **Internal Generator (Fallback)**: In **Gen** tab, configure a 1 kHz Sine wave at 2.0 Vpp (amplitude 1.0 V), but set amplitude to 0 mV (or disable) before arming.
   - **Oscilloscope Configuration**:
     - Channel A: `±2 V`, Coupling: `DC`
     - Timebase: `500 µs/div`
@@ -155,87 +172,97 @@ Before beginning the test suite, ensure the following prerequisites are met:
 ---
 
 #### TC-FT-04: Vertical Scale Sensitivity & Dynamic Range (Voltage Range)
-*Validates input amplifier gain stages, ADC dynamic range scaling, and graticule division scaling.*
+
+*Validates input amplifier gain stages, ADC dynamic range scaling, and overvoltage warning threshold detection.*
 
 - **Preparation Phase**:
-  - **External Generator (Preferred)**: 1.00 kHz Sine wave, 1.00 Vpp (1000 mVpp), 0.0 V offset. Connect to Ch A.
+  - **External Generator (Preferred)**: 1.00 kHz Sine wave, 1.00 Vpp (amplitude 500 mV / 1000 mVpp), 0.0 V offset. Connect to Ch A.
   - **Internal Generator (Fallback)**: **Gen** tab -> Sine, 1000 Hz, 1000 mVpp, 0 mV offset.
   - **Oscilloscope Configuration**: Timebase `200 µs/div`, Trigger `Auto`, Ch A Coupling `DC`.
 - **Run Phase**:
   1. Open the **Channels** tab in the right-hand panel.
   2. Sequentially change the **Voltage Range** selector for Channel A through the following ranges:
-     - `±200 mV`
-     - `±500 mV`
-     - `±1 V`
-     - `±2 V`
      - `±5 V`
+     - `±2 V`
+     - `±1 V`
+     - `±500 mV`
   3. At each range setting, observe the peak-to-peak height of the waveform relative to the grid divisions.
+  4. With Channel A set to the **`±500 mV`** range and generator at 1000 mVpp (which is on the boundary of overvoltage):
+     - Increase the generator amplitude in `+10 mV` steps (e.g. 1010 mVpp, 1020 mVpp). Observe the overvoltage warning indicator.
+     - Decrease the generator amplitude back down in `-10 mV` steps (e.g. 990 mVpp, 980 mVpp). Observe the warning indicator.
 - **Evaluation Phase**:
   - **Expected Outcome**:
-    | Range (Voltage Range) | Expected Peak-to-Peak Height | Visual Confirmation Checkpoint |
-    |---|---|---|
-    | `±200 mV` | 20.0 divisions (exceeds 8-div screen) | Traces reach top/bottom rails; overvoltage/clipping warning indicator active |
-    | `±500 mV` | Exactly 8.0 divisions | Crest at +4.0 div, trough at -4.0 div |
-    | `±1 V` | Exactly 4.0 divisions | Crest at +2.0 div, trough at -2.0 div |
-    | `±2 V` | Exactly 2.0 divisions | Crest at +1.0 div, trough at -1.0 div |
-    | `±5 V` | Exactly 0.8 division | Signal visibly compressed around center line |
+
+
+    | Range (Voltage Range) | Expected Peak-to-Peak Height | Visual Confirmation Checkpoint                                       |
+    | --------------------- | ---------------------------- | -------------------------------------------------------------------- |
+    | `±5 V`               | Exactly 1.0 division         | Signal visibly compressed around center line (±0.5 div)             |
+    | `±2 V`               | Exactly 2.5 divisions        | Crest at +1.25 div, trough at -1.25 div                              |
+    | `±1 V`               | Exactly 5.0 divisions        | Crest at +2.5 div, trough at -2.5 div                                |
+    | `±500 mV`            | Exactly 10.0 divisions       | Crest at +5.0 div, trough at -5.0 div (full 10-div graticule height) |
+
+
+    - **Overvoltage Warning Behavior**:
+      - On the `±500 mV` range, increasing the generator amplitude above 1000 mVpp triggers the overvoltage warning display.
+      - Decreasing amplitude below 1000 mVpp clears the warning indicator.
   - **Actual Result**: [ Pass / Fail ]
-  - **Pass Criteria**: Waveform height matches expected divisions within ± 2% at all ranges; no rendering distortion or clipping bugs outside expected ADC saturation.
+  - **Pass Criteria**: Waveform height matches expected divisions within ± 2% across ranges; on the `±500 mV` range, stepping generator amplitude up and down in 10 mV steps causes the overvoltage warning to reliably appear and disappear.
 
 ---
 
 #### TC-FT-05: Input Coupling Modes (DC Coupling vs. AC Coupling)
-*Validates DC offset passthrough versus AC coupling high-pass filter DC rejection.*
+
+*Validates DC offset passthrough versus AC coupling high-pass filter DC rejection while maintaining waveform synchronization.*
 
 - **Preparation Phase**:
-  - **External Generator (Preferred)**: Sine wave, 1.00 kHz, 1.00 Vpp with a +2.00 V DC offset (Vhigh = +2.5 V, Vlow = +1.5 V). Connect to Ch A.
-  - **Internal Generator (Fallback)**: **Gen** tab -> Sine, 1000 Hz, Amplitude: `1000 mVpp`, Offset: `+2000 mV`.
+  - **External Generator (Preferred)**: Sine wave, 1.00 kHz, 1.00 Vpp (amplitude 500 mV / 1000 mVpp) with a +200 mV DC offset (Vhigh = +700 mV, Vlow = -300 mV). Connect to Ch A.
+  - **Internal Generator (Fallback)**: **Gen** tab -> Sine, 1000 Hz, Amplitude: `1000 mVpp`, Offset: `+200 mV`.
   - **Oscilloscope Configuration**:
-    - Channel A: Scale `±5 V`, Invert: Off, Offset: `0.0 V`
-    - Timebase: `500 µs/div`, Trigger: Mode `Auto`, Threshold `+2000 mV`
+    - Channel A: Scale `±1 V`, Invert: Off, Offset: `0.0 V`
+    - Timebase: `500 µs/div`, Trigger: Mode `Auto` (or `Repeat`), Type `Simple`, Direction `Rising`, Threshold `+200 mV`
 - **Run Phase**:
   1. In the Channel A controls, ensure Coupling is set to **`DC`**.
-  2. Observe the vertical position of the signal baseline on the graticule.
+  2. Observe that the waveform is stably triggered and note the vertical position of the signal baseline on the graticule.
   3. Switch Coupling from **`DC`** to **`AC`**.
   4. Wait 2 seconds for the AC coupling high-pass filter settling time.
-  5. Observe the new vertical center of the signal.
+  5. Observe the new vertical center of the signal and verify the waveform remains synchronized (the +200 mV threshold remains within the AC-coupled ±500 mV peak amplitude).
   6. Switch back to **`DC`**.
 - **Evaluation Phase**:
   - **Expected Outcome**:
-    - **DC Mode**: The waveform is centered vertically at **+2.0 divisions** above the horizontal centerline (0 V axis), spanning from +1.5 div to +2.5 div.
-    - **AC Mode**: The +2.0 V DC component is blocked by the front-end AC capacitor. The waveform settles down to be centered **exactly at 0.0 divisions** (the center graticule line), spanning from -0.5 div to +0.5 div.
+    - **DC Mode**: The waveform is centered vertically at **+1.0 division** (+200 mV on `±1 V` scale, where 1 div = 200 mV across ±5 div), spanning from -1.5 div (-300 mV) to +3.5 div (+700 mV). The waveform is cleanly locked at the +200 mV trigger point (+1.0 div).
+    - **AC Mode**: The +200 mV DC component is blocked by the front-end AC capacitor. The waveform settles down to be centered **exactly at 0.0 divisions** (the center graticule line), spanning symmetrically from -2.5 div (-500 mV) to +2.5 div (+500 mV). Because +200 mV (+1.0 div) is within the AC signal's amplitude range, the trigger condition continues to be satisfied and the trace remains synchronized.
   - **Actual Result**: [ Pass / Fail ]
-  - **Pass Criteria**: AC coupling suppresses the DC offset completely; waveform centers at 0V with identical 1.0 Vpp amplitude.
+  - **Pass Criteria**: AC coupling suppresses the DC offset completely without loss of trigger synchronization; waveform centers at 0 V with identical 1.0 Vpp amplitude.
 
 ---
 
 #### TC-FT-06: Vertical Position Offset & Instant Zero Reset (Right-Click)
-*Validates channel baseline vertical dragging, fine scrolling, and rapid zero-reset interaction.*
+
+*Validates channel baseline vertical dragging, and rapid zero-reset interaction.*
 
 - **Preparation Phase**:
-  - Input: 1 kHz Sine, 1.0 Vpp, 0 V offset on Channel A.
+  - Input: 1 kHz Sine, 1.0 Vpp (amplitude 500 mV), 0 V offset on Channel A.
   - Oscilloscope: Ch A `±2 V`, Timebase `500 µs/div`, centered on screen.
 - **Run Phase**:
   1. Hover the mouse cursor over the `chA` channel label on the left margin.
   2. Left-click and drag the label vertically upward by approximately 2 divisions (+1.0 V).
-  3. Use the mouse scroll wheel while hovering over the label to make fine vertical adjustments.
-  4. Observe the waveform baseline following the label.
-  5. **Right-click** directly on the `chA` channel label.
+  3. Observe the waveform baseline following the label.
+  4. **Right-click** directly on the `chA` channel label.
 - **Evaluation Phase**:
   - **Expected Outcome**:
     - Dragging the label moves the entire Channel A trace smoothly up and down across the raster.
-    - Scrolling the mouse wheel smoothly steps the offset up or down in discrete increments.
-    - Right-clicking directly on the channel label immediately resets the vertical offset to **0.0 V**, re-centering the trace on the central graticule axis.
+    - Right-clicking directly on the channel label immediately resets the vertical label 0.0 to the vertical center.
   - **Actual Result**: [ Pass / Fail ]
   - **Pass Criteria**: Smooth, tear-free vertical offset dragging; instant zero-offset restoration upon right-click.
 
 ---
 
 #### TC-FT-07: Waveform Inversion (Inv) & Polarity
+
 *Validates mathematical sign inversion of input channel ADC samples.*
 
 - **Preparation Phase**:
-  - **External Generator (Preferred)**: Ramp Up (Sawtooth) waveform, 1.00 kHz, 2.00 Vpp, 0 V offset. (A slow rising ramp followed by an abrupt vertical drop). Connect to Ch A.
+  - **External Generator (Preferred)**: Ramp Up (Sawtooth) waveform, 1.00 kHz, 2.00 Vpp (amplitude 1.00 V), 0 V offset. (A slow rising ramp followed by an abrupt vertical drop). Connect to Ch A.
   - **Internal Generator (Fallback)**: **Gen** tab -> Waveform: `RampUp`, Frequency: `1000 Hz`, Amplitude: `2000 mVpp`.
   - **Oscilloscope Configuration**: Ch A `±2 V`, Timebase `500 µs/div`, Trigger `Auto`, Direction `Rising`.
 - **Run Phase**:
@@ -247,59 +274,60 @@ Before beginning the test suite, ensure the following prerequisites are met:
   - **Expected Outcome**:
     - When **`Inv`** is enabled, the waveform is mathematically inverted around the 0 V axis.
     - The slow rising ramp becomes a slow falling ramp (Ramp Down), and the sharp drop becomes a sharp rising transition.
-    - Peak voltages invert (+1.0 V becomes -1.0 V).
   - **Actual Result**: [ Pass / Fail ]
   - **Pass Criteria**: Exact polarity reversal across all samples without phase delay or offset drift.
 
 ---
 
 #### TC-FT-08: Probe Attenuation Multiplier (X10)
+
 *Validates 10:1 probe factor voltage rescaling, graticule unit update, and measurement accuracy.*
 
 - **Preparation Phase**:
-  - **External Generator (Preferred)**: Sine wave, 1.00 kHz, 2.00 Vpp. Connect to Ch A using a standard passive probe switched to **1X** (or direct BNC).
+  - **External Generator (Preferred)**: Sine wave, 1.00 kHz, 2.00 Vpp (amplitude 1.00 V). Connect to Ch A using a standard passive probe switched to **1X**.
   - **Internal Generator (Fallback)**: **Gen** tab -> Sine, 1000 Hz, 2000 mVpp.
-  - **Oscilloscope Configuration**: Ch A Scale `±2 V`, Timebase `500 µs/div`.
+  - **Oscilloscope Configuration**: Ch A Scale `±2 V`, Timebase `500 µs/div`, trigger Auto, Simple, threshold = 0V.
 - **Run Phase**:
-  1. Note the current voltage per division (`±2 V`). The 2.0 Vpp signal spans 4 divisions.
-  2. Toggle the **`X10`** checkbox in the Channel A panel.
-  3. Inspect the voltage range indicator, vertical graticule labels, and cursor values.
-  4. If using a physical 10:1 probe, switch the probe hardware slider to 10X and set generator to 20.0 Vpp to verify real high-voltage scaling.
+  1. Note the current waveform height (`±2 V` scale). The 2.0 Vpp signal spans 5.0 divisions (where 1 div = 400 mV across ±5 divisions).
+  2. Toggle the **`X10`** switch on the probe.
+  3. Toggle the **`X10`** checkbox in the Channel A panel.
+  4. Inspect the voltage range indicator, vertical graticule labels, and cursor values.
 - **Evaluation Phase**:
   - **Expected Outcome**:
-    - Enabling **`X10`** multiplies all voltage calculations and label scales by 10.
-    - The displayed scale transitions from `±2 V` to `±20 V`.
-    - With a 2 Vpp input (1X physical), the trace contracts to 0.4 divisions. With a physical 10X probe and 20 Vpp input, the trace spans exactly 4 divisions (20 Vpp on ±20 V range = 4 div).
+    - The set of X10 switch scales down the signal.
+    - Enabling **`X10`** checkbox in the Channel A panel restores the original signal.
   - **Actual Result**: [ Pass / Fail ]
   - **Pass Criteria**: Voltage labels, cursor measurements, and raster scale adapt seamlessly by 10x.
 
 ---
 
 #### TC-FT-09: Multi-Channel Simultaneous Display (Ch A & Ch B)
+
 *Validates dual-channel concurrent acquisition, distinct trace coloring, and independent channel scaling.*
 
 - **Preparation Phase**:
   - **External Generator (Preferred)**:
-    - Generator Out 1: 1.00 kHz Sine, 2.00 Vpp, 0 V offset -> Scope Ch A.
-    - Generator Out 2: 1.00 kHz Square, 1.00 Vpp, 0 V offset, 90^° phase shift -> Scope Ch B.
+    - Generator Out 1: 1.00 kHz Sine, 2.00 Vpp (amplitude 1.00 V), 0 V offset -> Scope Ch A.
+    - Generator Out 2: 1.00 kHz Square, 1.00 Vpp (amplitude 500 mV), 0 V offset, 90° phase shift -> Scope Ch B.
     - *(If using single-output generator: use a BNC T-adapter to route the same 1 kHz sine wave to both Ch A and Ch B).*
   - **Internal Generator (Fallback)**:
     - **Gen** tab -> Ch A: `Sine`, 1000 Hz, 2000 mVpp.
-    - **Gen** tab -> Ch B: `Square`, 1000 Hz, 1000 mVpp, Phase: 90^°.
+    - **Gen** tab -> Ch B: `Square`, 1000 Hz, 1000 mVpp, Phase: 90°.
   - **Oscilloscope Configuration**:
     - Channel A: Enabled, `±2 V`, Coupling `DC`, Color: Blue
-    - Channel B: Enabled, `±1 V`, Coupling `DC`, Color: Red/Amber
-    - Timebase: `500 µs/div`, Trigger: Source `Ch A`
+    - Channel B: Enabled, `±1 V`, Coupling `DC`, Color: Red
+    - Timebase: `500 µs/div`
+    - Trigger: Source Ch A, Ch A and Ch B settings: Auto, Simple, threshold: 0V
 - **Run Phase**:
   1. Verify both Channel A and Channel B are enabled in the Channels panel.
-  2. Drag Channel A label slightly up (+1 div) and Channel B label slightly down (-1 div) to cleanly separate the two traces.
+  2. Drag or scroll Channel A label slightly up (+1 div) and Channel B label slightly down (-1 div) to cleanly separate the two traces.
   3. Toggle the Trigger source between `Ch A` and `Ch B` in the Time Division panel.
 - **Evaluation Phase**:
   - **Expected Outcome**:
     - Both waveforms render simultaneously on the `f(t)` raster in real time without flicker or channel interleaving errors.
-    - Channel A displays 4 divisions peak-to-peak (2.0 V / ±2 V range).
-    - Channel B displays 5 divisions peak-to-peak (1.0 Vpp on ±1 V range).
-    - The 90^° phase difference is clearly visible (Ch B square wave transitions at the zero-crossing / peak of Ch A sine wave).
+    - Channel A displays 5.0 divisions peak-to-peak (2.0 Vpp / ±2 V range, where 1 div = 400 mV across ±5 div).
+    - Channel B displays 5.0 divisions peak-to-peak (1.0 Vpp / ±1 V range, where 1 div = 200 mV across ±5 div).
+    - The 90° phase difference is clearly visible (Ch B square wave transitions at the zero-crossing / peak of Ch A sine wave).
     - Switching trigger source locks stabilization to the respective channel.
   - **Actual Result**: [ Pass / Fail ]
   - **Pass Criteria**: Dual-channel concurrent acquisition maintains independent scaling, offset, and color identity.
@@ -311,16 +339,16 @@ Before beginning the test suite, ensure the following prerequisites are met:
 ---
 
 #### TC-FT-10: Horizontal Timebase Scaling (T/div) & Period Verification
+
 *Validates horizontal sweep timing accuracy, sample clock decimation, and cycle distribution across timebases.*
 
 - **Preparation Phase**:
-  - **External Generator (Preferred)**: Sine wave, 10.00 kHz (T = 100.0 µs), 2.00 Vpp, 0 V offset. Connect to Ch A.
+  - **External Generator (Preferred)**: Sine wave, 10.00 kHz (T = 100.0 µs), 2.00 Vpp (amplitude 1.00 V), 0 V offset. Connect to Ch A.
   - **Internal Generator (Fallback)**: **Gen** tab -> Sine, 10000 Hz, 2000 mVpp.
   - **Oscilloscope Configuration**: Ch A `±2 V`, Coupling `DC`, Trigger `Auto` on Ch A.
 - **Run Phase**:
-  1. Open the **Time Division** panel on the right.
-  2. Adjust the timebase through the following steps:
-     - `20 µs/div`
+  1. Adjust the timebase through the following steps:
+  2. - `20 µs/div`
      - `50 µs/div`
      - `100 µs/div`
      - `200 µs/div`
@@ -328,25 +356,28 @@ Before beginning the test suite, ensure the following prerequisites are met:
   3. Count the number of complete cycles displayed across the 10-division horizontal raster.
 - **Evaluation Phase**:
   - **Expected Outcome**:
-    | Timebase Setting | Time for 1 Cycle (100 µs) | Expected Cycles per 10 Div (Tscreen = 10 x Tdiv) |
-    |---|---|---|
-    | `20 µs/div` | Exactly 5.0 horizontal divisions | 2 full cycles across screen (200 µs total) |
-    | `50 µs/div` | Exactly 2.0 horizontal divisions | 5 full cycles across screen (500 µs total) |
-    | `100 µs/div` | Exactly 1.0 horizontal division | 10 full cycles across screen (1.0 ms total) |
-    | `200 µs/div` | Exactly 0.5 horizontal divisions | 20 cycles across screen (2.0 ms total) |
-    | `500 µs/div` | Exactly 0.2 horizontal divisions | 50 cycles across screen (5.0 ms total) |
+
+
+    | Timebase Setting | Time for 1 Cycle (100 µs)       | Expected Cycles per 10 Div (Tscreen = 10 x Tdiv) |
+    | ---------------- | -------------------------------- | ------------------------------------------------ |
+    | `20 µs/div`     | Exactly 5.0 horizontal divisions | 2 full cycles across screen (200 µs total)      |
+    | `50 µs/div`     | Exactly 2.0 horizontal divisions | 5 full cycles across screen (500 µs total)      |
+    | `100 µs/div`    | Exactly 1.0 horizontal division  | 10 full cycles across screen (1.0 ms total)      |
+    | `200 µs/div`    | Exactly 0.5 horizontal divisions | 20 cycles across screen (2.0 ms total)           |
+    | `500 µs/div`    | Exactly 0.2 horizontal divisions | 50 cycles across screen (5.0 ms total)           |
   - **Actual Result**: [ Pass / Fail ]
   - **Pass Criteria**: Horizontal period matches graticule subdivisions within <= ± 1% across all tested timebase ranges.
 
 ---
 
 #### TC-FT-11: Waveform Reconstruction & Interpolation Modes (Linear vs. Sinc vs. Dot)
+
 *Validates sample rendering algorithms: discrete point (Dot), raw vector (Linear), and Whittaker-Shannon bandlimited reconstruction (sin(x)/x Sinc).*
 
 - **Preparation Phase**:
-  - **External Generator (Preferred)**: Fast Sine wave near Nyquist limit relative to displayed timebase (e.g., 5.00 MHz sine wave on a 50 ns/div or 20 ns/div timebase, capturing approximately 4–6 discrete samples per period).
-  - **Internal Generator (Fallback)**: **Gen** tab -> Sine, 5 MHz (or highest available frequency in demo mode) on fast timebase (`20 ns/div` or `50 ns/div`).
-  - **Oscilloscope Configuration**: Ch A `±2 V`, Trigger `Simple` `Rising` on Ch A.
+  - **External Generator (Preferred)**: 10MHz  Sine wave 2.00 Vpp (amplitude 1.00 V), 0 V offset. Connect to Ch A.
+  - **Internal Generator (Fallback)**: **Gen** tab -> Sine, 1 MHz (or highest available frequency in demo mode) on fast timebase (`20 ns/div` or `50 ns/div`).
+  - **Oscilloscope Configuration**: Ch A `±2 V`, Trigger `Simple` `Rising` on Ch A, 20 ns/div timebase
 - **Run Phase**:
   1. Locate the **Interpolation** mode selector in the Time Division panel.
   2. Select **`Dot`** mode and inspect the waveform.
@@ -355,7 +386,8 @@ Before beginning the test suite, ensure the following prerequisites are met:
 - **Evaluation Phase**:
   - **Expected Outcome**:
     - **Dot**: Only isolated, discrete sample points are rendered on the screen; no connecting lines.
-    - **Linear**: Straight line segments connect consecutive samples. On sparse waveforms, visible angular/polygonal vertices are apparent on the sine wave peaks.
+    - **Raw**: veryical and horizontal lines connect consecutive samples.
+    - **Linear**: Straight line segments connect consecutive samples.
     - **Sinc**: Bandlimited Whittaker-Shannon sin(x)/x interpolation calculates intermediate points, transforming the faceted polygonal waveform into a smooth, mathematically continuous sinusoidal curve with true peak recovery.
   - **Actual Result**: [ Pass / Fail ]
   - **Pass Criteria**: Distinct visual behavior corresponding to each mode; Sinc reconstruction restores smooth curvilinear geometry without ringing artifacts.
@@ -363,10 +395,11 @@ Before beginning the test suite, ensure the following prerequisites are met:
 ---
 
 #### TC-FT-12: Oversampling & Resolution Enhancement (Normal, High-Res, ED)
+
 *Validates decimation strategies: standard decimation, high-resolution boxcar averaging, and peak envelope detection.*
 
 - **Preparation Phase**:
-  - **External Generator (Preferred)**: 1.00 kHz Sine wave (1.0 Vpp) with added random broadband noise (or connect a secondary high-frequency noise source via BNC summing). Connect to Ch A.
+  - **External Generator (Preferred)**: 1.00 kHz Sine wave, 1.0 Vpp (amplitude 500 mV), with added random broadband noise (or connect a secondary high-frequency noise source via BNC summing). Connect to Ch A.
   - **Internal Generator (Fallback)**: **Gen** tab -> Sine, 1000 Hz, 1000 mVpp, Noise: `200 mV`.
   - **Oscilloscope Configuration**: Ch A `±1 V`, Timebase `1 ms/div`, Trigger `Auto`.
 - **Run Phase**:
@@ -390,10 +423,11 @@ Before beginning the test suite, ensure the following prerequisites are met:
 ---
 
 #### TC-FT-13: Edge Trigger Slope Polarity (Rising Edge vs. Falling Edge)
+
 *Validates trigger direction qualification and horizontal synchronization alignment.*
 
 - **Preparation Phase**:
-  - **External Generator (Preferred)**: Triangle wave (or asymmetric pulse), 1.00 kHz, 2.00 Vpp, 0 V offset. Connect to Ch A.
+  - **External Generator (Preferred)**: Triangle wave (or asymmetric pulse), 1.00 kHz, 2.00 Vpp (amplitude 1.00 V), 0 V offset. Connect to Ch A.
   - **Internal Generator (Fallback)**: **Gen** tab -> Triangle, 1000 Hz, 2000 mVpp.
   - **Oscilloscope Configuration**: Ch A `±2 V`, Timebase `200 µs/div`, Trigger Mode `Repeat` (Normal), Type `Simple`, Level `0 mV`.
 - **Run Phase**:
@@ -412,21 +446,22 @@ Before beginning the test suite, ensure the following prerequisites are met:
 ---
 
 #### TC-FT-14: Trigger Threshold Level Adjustment & Tracking (Level Arrow Dragging)
+
 *Validates interactive trigger threshold manipulation, raster handle tracking, and auto-trigger fallback.*
 
 - **Preparation Phase**:
-  - Input: 1 kHz Sine wave, 2.00 Vpp (peaks at +1.0 V and -1.0 V), 0 V offset on Ch A.
+  - Input: 1 kHz Sine wave, 2.00 Vpp (amplitude 1.00 V, peaks at +1.0 V and -1.0 V), 0 V offset on Ch A.
   - Oscilloscope: Ch A `±2 V`, Timebase `200 µs/div`, Trigger Mode `Repeat`, Type `Simple`, Direction `Rising`.
 - **Run Phase**:
-  1. Locate the yellow trigger level arrow handle on the right edge of the `f(t)` raster.
-  2. Left-click and drag the trigger arrow upward from 0 V to +500 mV (+1 division).
+  1. Locate the white trigger level circle on the f(t) raster.
+  2. Left-click and drag the trigger circle upward from 0 V to +400 mV (+1 division on `±2 V` scale, where 1 div = 400 mV).
   3. Observe the waveform phase shift.
-  4. Drag the trigger arrow downward to -500 mV (-1 division).
-  5. Drag the trigger arrow completely above the signal crest (> +1.2 V, > +2.4 div).
+  4. Drag the trigger circle downward to -400 mV (-1 division).
+  5. Drag the trigger circlearro completely above the signal crest (> +1.2 V, > +3.0 div).
 - **Evaluation Phase**:
   - **Expected Outcome**:
-    - When dragged to +500 mV, the trigger point of the sine wave locks at exactly +1 division above center line.
-    - When dragged to -500 mV, the trigger point locks at exactly -1 division below center line.
+    - When dragged to +400 mV, the trigger point of the sine wave locks at exactly +1.0 division above center line.
+    - When dragged to -400 mV, the trigger point locks at exactly -1.0 division below center line.
     - When dragged beyond +1.0 V (exceeding signal amplitude), the trigger condition is never met:
       - In `Repeat` mode: acquisition halts, retaining the last valid frame.
       - In `Auto` mode: the scope auto-triggers after 1000 ms timeout, and the waveform free-runs/rolls horizontally.
@@ -436,16 +471,17 @@ Before beginning the test suite, ensure the following prerequisites are met:
 ---
 
 #### TC-FT-15: Trigger Hysteresis & Noise Rejection (Scroll Wheel Band Adjustment)
+
 *Validates dual-threshold hysteresis noise immunity and re-arm qualification.*
 
 - **Preparation Phase**:
-  - **External Generator (Preferred)**: 1.00 kHz Sine wave (1.0 Vpp) with 100 mVpp high-frequency noise injected. Connect to Ch A.
+  - **External Generator (Preferred)**: 1.00 kHz Sine wave, 1.0 Vpp (amplitude 500 mV), with 100 mVpp high-frequency noise injected. Connect to Ch A.
   - **Internal Generator (Fallback)**: **Gen** tab -> Sine, 1000 Hz, 1000 mVpp, Noise: `100 mV`.
   - **Oscilloscope Configuration**:
     - Ch A `±1 V`, Timebase `200 µs/div`
     - Trigger Type: `Advanced`, Mode: `Repeat`, Source: `Ch A`, Threshold: `0 mV`
 - **Run Phase**:
-  1. With standard (minimal) hysteresis, observe the trigger stability. Note any false trigger jitter caused by noise riding on the zero crossing.
+  1. With 0V hysteresis, observe the trigger stability. Note any false trigger jitter caused by noise riding on the zero crossing.
   2. Hover the mouse cursor over the trigger point marker on the raster.
   3. Scroll the mouse wheel upward to expand the hysteresis band.
   4. Observe the hysteresis indicator band widening on the trigger display.
@@ -462,10 +498,11 @@ Before beginning the test suite, ensure the following prerequisites are met:
 ---
 
 #### TC-FT-16: Horizontal Trigger Delay (Pre-Trigger & Post-Trigger Panning)
+
 *Validates circular acquisition pre-buffer depth, post-trigger holdoff delay, and horizontal marker dragging.*
 
 - **Preparation Phase**:
-  - **External Generator (Preferred)**: Fast pulse train, 100 Hz, 10 µs pulse width, 2 Vpp. Connect to Ch A.
+  - **External Generator (Preferred)**: Fast pulse train, 100 Hz, 10 µs pulse width, 2 Vpp (amplitude 1 V). Connect to Ch A.
   - **Internal Generator (Fallback)**: **Gen** tab -> Square, 100 Hz, 2000 mVpp.
   - **Oscilloscope Configuration**: Ch A `±2 V`, Timebase `100 µs/div`, Trigger `Simple` `Rising` on Ch A.
 - **Run Phase**:
@@ -485,26 +522,63 @@ Before beginning the test suite, ensure the following prerequisites are met:
 ---
 
 #### TC-FT-17: Trigger Sweep Modes (Auto vs. Repeat / Normal)
+
 *Validates continuous auto-refresh vs. event-qualified repeat sweep enforcement.*
 
 - **Preparation Phase**:
-  - Input: 1 kHz Sine, 2.0 Vpp on Ch A. Trigger locked in `Auto` mode.
+
+  - Input: 1 kHz Sine, 2.0 Vpp (amplitude 1.0 V) on Ch A. Trigger locked in `Auto` mode.
+  - **Oscilloscope Configuration**: Ch A `±2 V`, Timebase `100 µs/div`, Trigger `Simple` `Rising` on Ch A.
 - **Run Phase**:
+
   1. Observe the cleanly triggered waveform in **`Auto`** mode.
   2. Physically disconnect the BNC cable from Channel A (or turn off generator output).
   3. Observe screen behavior for 5 seconds in `Auto` mode.
   4. Reconnect the BNC cable and verify trace locks again.
-  5. Switch Trigger Mode from **`Auto`** to **`Repeat`** (Normal mode).
+  5. Switch Trigger Mode from **`Auto`** to **`Repeat`**.
   6. Disconnect the BNC cable again.
   7. Observe screen behavior in `Repeat` mode.
   8. Reconnect the BNC cable.
 - **Evaluation Phase**:
+
   - **Expected Outcome**:
-    - **Auto Mode Disconnected**: The scope detects missing trigger events after 1000 ms, automatically issues periodic forced triggers, and continuously refreshes a flat 0 V baseline.
-    - **Repeat Mode Disconnected**: The scope does **not** auto-trigger. It holds the last acquired waveform frozen on screen, and no screen updates occur.
-    - Upon reconnecting the cable in `Repeat` mode, the scope resumes real-time triggered sweeps instantaneously.
+    - **Trigger Status Indicator**:
+      - While locked and receiving a valid signal: Status indicator displays **`Trig'd`** (Green / Success).
+      - In **Auto Mode Disconnected**: The scope detects missing trigger events after the auto-trigger timeout, issues periodic forced triggers, updates the status indicator to **`Auto`** (Orange / Warning), and continuously refreshes a flat 0 V baseline.
+      - In **Repeat Mode Disconnected**: The scope does **not** auto-trigger. The status indicator displays **`Wait`** (Orange / Warning), the scope holds the last acquired waveform frozen on screen, and no display refreshes occur until a valid trigger event is received.
+      - When stopped via the Run/Stop button: Status indicator displays **`Stop`** (Red / Danger).
+    - Upon reconnecting the cable in `Repeat` mode, the scope resumes real-time triggered sweeps instantaneously and transitions the status indicator back to **`Trig'd`**.
   - **Actual Result**: [ Pass / Fail ]
   - **Pass Criteria**: Auto mode provides continuous live scanning during signal loss; Repeat mode strictly enforces trigger condition qualification.
+
+---
+
+#### TC-FT-17a: Equivalent Time Sampling (ETS) Trigger Threshold Sweep
+
+*Validates that ETS interleaving acquires a stable repetitive waveform and that the edge trigger fires across the full range of threshold levels.*
+
+- **Preparation Phase**:
+
+  - **External Generator (Preferred)**: Repetitive Sine or Square wave, 1.00 MHz–10 MHz, 1.0 Vpp (amplitude 500 mV), 0 V offset, connected to Ch A. **Use this source for ETS tests.**
+  - **Internal Generator (Fallback, see caveat below)**: **Gen** tab -> Square or Sine, 1 MHz, 1000 mVpp, looped back via short BNC to Ch A.
+  - **Oscilloscope Configuration**: Ch A `±500 mV` (or `±1 V`), Timebase set so ETS is available (fast timebase, e.g. `20 ns/div`), Trigger Mode `Repeat`, Type `Simple`, Source `Ch A`, Direction `Rising`, Sampling mode **`ETS`**.
+- **Run Phase**:
+
+  1. Select **ETS** in the Time Division panel and set the trigger threshold to `0 mV`. Confirm the interleaved waveform builds up and stabilizes.
+  2. Increase the threshold in steps: `+2 mV`, `+4 mV`, `+5 mV`, `+10 mV`, `+100 mV`, `+400 mV`.
+  3. At each step wait at least 3 s and observe the trigger state indicator and whether the ETS buffer keeps refreshing.
+  4. Decrease the threshold back to `0 mV` and confirm the trigger recovers.
+  5. Repeat steps 1–4 with the opposite source type (external vs. internal) and compare.
+- **Evaluation Phase**:
+
+  - **Expected Outcome**:
+    - The trigger fires at every threshold that lies inside the signal's amplitude range (here up to approx. +500 mV), and the ETS waveform is displayed with the crossing point pinned at the trigger marker.
+    - Above the signal's peak amplitude the trigger legitimately does not fire (see TC-FT-14).
+  - **Actual Result**: [ Pass / Fail ]
+  - **Pass Criteria**: ETS trigger fires and the interleaved waveform refreshes for all thresholds below the signal's peak amplitude.
+
+  [!WARNING]
+  The signal must be perfectly repetitive.
 
 ---
 
@@ -513,10 +587,11 @@ Before beginning the test suite, ensure the following prerequisites are met:
 ---
 
 #### TC-FT-18: Real-Time Dynamic Measurement Cursor (Right-Click T, V, F)
+
 *Validates single-point dynamic crosshair tracking, real-time voltage interpolation, and time coordinate readout.*
 
 - **Preparation Phase**:
-  - Input: 1.00 kHz Sine wave (T = 1.000 ms), 2.00 Vpp (+1.00 V peak, -1.00 V trough), 0 V offset on Ch A.
+  - Input: 1.00 kHz Sine wave (T = 1.000 ms), 2.00 Vpp (amplitude 1.00 V), 0 V offset on Ch A.
   - Oscilloscope: Ch A `±2 V`, Timebase `200 µs/div`, Trigger `Simple` `Rising` at 0 mV.
 - **Run Phase**:
   1. Position the mouse pointer over the active `f(t)` raster.
@@ -531,8 +606,9 @@ Before beginning the test suite, ensure the following prerequisites are met:
     - Right-clicking displays a gray crosshair intersecting at the mouse position.
     - The top-left measurement box displays:
       ```text
-      T: <timestamp>
-      ChA: <averaged voltage> (Cur: <instantaneous voltage>)
+      T: time relative to trigger 0
+
+      ChA: voltage of Ch A at T (Cur: cursor at voltage value)
       ```
     - At the positive peak: `Cur` reads +1000 mV ± 30 mV (+1.00 V).
     - At the negative trough: `Cur` reads -1000 mV ± 30 mV (-1.00 V).
@@ -544,10 +620,11 @@ Before beginning the test suite, ensure the following prerequisites are met:
 ---
 
 #### TC-FT-19: Persistent Reference Marker & Differential (ΔT, ΔV, ΔF) Measurements
+
 *Validates dual-cursor differential timing, voltage difference computation, and equivalent frequency calculation.*
 
 - **Preparation Phase**:
-  - Input: 1.00 kHz Sine wave (T = 1.000 ms), 2.00 Vpp, 0 V offset on Ch A.
+  - Input: 1.00 kHz Sine wave (T = 1.000 ms), 2.00 Vpp (amplitude 1.00 V), 0 V offset on Ch A.
   - Oscilloscope: Ch A `±2 V`, Timebase `200 µs/div`, Trigger locked.
 - **Run Phase**:
   1. Hover mouse over the first positive peak (Cycle 1).
@@ -575,6 +652,7 @@ Before beginning the test suite, ensure the following prerequisites are met:
 ---
 
 #### TC-FT-20: Marker Deletion & Reset (Hover + Delete / Backspace)
+
 *Validates persistent marker lifecycle management, deletion key bindings, and display cleanup.*
 
 - **Preparation Phase**:
@@ -598,10 +676,11 @@ Before beginning the test suite, ensure the following prerequisites are met:
 ---
 
 #### TC-FT-21: Time Zoom Overview Window Activation & Viewport Box Alignment
+
 *Validates secondary high-speed overview window spawning, deep memory overview synchronization, and viewport indicator scaling.*
 
 - **Preparation Phase**:
-  - **External Generator (Preferred)**: 10.00 kHz Square wave (or burst), 2.00 Vpp. Connect to Ch A.
+  - **External Generator (Preferred)**: 10.00 kHz Square wave (or burst), 2.00 Vpp (amplitude 1.00 V). Connect to Ch A.
   - **Internal Generator (Fallback)**: **Gen** tab -> Square, 10000 Hz, 2000 mVpp.
   - **Oscilloscope Configuration**: Ch A `±2 V`, Main Timebase `50 µs/div` (displays 5 cycles).
 - **Run Phase**:
@@ -616,12 +695,14 @@ Before beginning the test suite, ensure the following prerequisites are met:
     - The Time Zoom window displays a broad macroscopic overview of the complete acquired record.
     - A highlighted rectangular viewport bounding box appears in the Time Zoom window, demarcating the exact time interval displayed in the main window.
     - Decreasing the main timebase (zooming in) narrows the rectangular box proportionally; increasing the timebase widens the box.
+    - When 100 µs/div selected the top line shows a warning message and the time base remains 20 µs/div
   - **Actual Result**: [ Pass / Fail ]
-  - **Pass Criteria**: Time Zoom window opens reliably; viewport box dynamically scales in exact proportion to the main timebase ratio.
+  - **Pass Criteria**: Time Zoom window opens reliably; viewport box dynamically scales in exact proportion to the main timebase ratio and warning message displayed when trying to zoom beyond original value.
 
 ---
 
 #### TC-FT-22: Viewport Panning & Record Navigation via Time Zoom
+
 *Validates rapid macroscopic seeking, interactive viewport box dragging, and synchronized main raster panning.*
 
 - **Preparation Phase**:
@@ -648,6 +729,7 @@ Before beginning the test suite, ensure the following prerequisites are met:
 ---
 
 #### TC-FT-23: Analog Phosphor Waveform Persistence (Pers)
+
 *Validates historical waveform overlay, multi-sweep persistence decay, and jitter envelope accumulation.*
 
 - **Preparation Phase**:
@@ -670,6 +752,7 @@ Before beginning the test suite, ensure the following prerequisites are met:
 ---
 
 #### TC-FT-24: High-Resolution Screenshot Export (Raster "R" vs. Window "W")
+
 *Validates instantaneous image capture pipeline, raster cropping, and timestamped file writing.*
 
 - **Preparation Phase**:
@@ -693,6 +776,7 @@ Before beginning the test suite, ensure the following prerequisites are met:
 ---
 
 #### TC-FT-25: Animated GIF Session Recording (-gif Flag)
+
 *Validates background framebuffer capture, 10 fps animated encoding, and disk serialization.*
 
 - **Preparation Phase**:
@@ -720,24 +804,24 @@ Before beginning the test suite, ensure the following prerequisites are met:
 
 ---
 
-
 ---
 
 ## 5. Part II: X-Y Plotting Mode f(v) (Lissajous & Phase Analysis)
 
 The **`f(v)`** display mode plots the instantaneous voltage of one or more input channels (Y-axis) against a designated base channel (X-axis). This mode eliminates the time domain to visualize phase relationships, non-linear transfer characteristics, component I-V curves, and Lissajous patterns.
 
-```
-                      Ch Y (Amplitude V_y)
-                               ▲
-                               │     .---.
-                               │   /       \   (e.g., 90° Phase Ellipse)
-                               │  |         |
-                     ──────────┼──┼─────────┼──► Ch X (Argument V_x)
-                               │  |         |
-                               │   \       /
-                               │     '---'
-                               │
+```mermaid
+flowchart TB
+    subgraph Plot["X-Y Plane f(v)"]
+        direction TB
+        Y_POS["+V_y (Ch Y Amplitude)"]
+        subgraph Trace["90° Phase Shift"]
+            ELLIPSE(["90° Phase Ellipse / Circle<br/>V_x = V_0 sin(ωt)<br/>V_y = V_0 cos(ωt)"])
+        end
+        Y_NEG["-V_y"]
+        X_NEG["-V_x"] --- ELLIPSE --- X_POS["+V_x (Ch X Argument)"]
+        Y_POS --- ELLIPSE --- Y_NEG
+    end
 ```
 
 ---
@@ -747,16 +831,17 @@ The **`f(v)`** display mode plots the instantaneous voltage of one or more input
 ---
 
 #### TC-FV-01: In-Phase Signals (0° Phase Shift) & Linear Transfer Function
+
 *Validates in-phase dual-channel voltage mapping, slope calculation, and diagonal line rendering.*
 
 - **Preparation Phase**:
   - **External Generator (Preferred)**:
     - Dual-channel generator (or single output split with a BNC T-adapter to both Ch A and Ch B).
-    - Signal: Sine wave, 1.00 kHz, 2.00 Vpp (1.00 V peak), 0 V offset, 0^° relative phase shift.
+    - Signal: Sine wave, 1.00 kHz, 2.00 Vpp (amplitude 1.00 V / 1.00 V peak), 0 V offset, 0° relative phase shift.
     - Connect Output 1 to Ch A and Output 2 (or T-split) to Ch B.
   - **Internal Generator (Fallback)**:
-    - **Gen** tab -> Ch A: `Sine`, 1000 Hz, 2000 mVpp, Phase: 0^°.
-    - **Gen** tab -> Ch B: `Sine`, 1000 Hz, 2000 mVpp, Phase: 0^°.
+    - **Gen** tab -> Ch A: `Sine`, 1000 Hz, 2000 mVpp, Phase: 0°.
+    - **Gen** tab -> Ch B: `Sine`, 1000 Hz, 2000 mVpp, Phase: 0°.
   - **Oscilloscope Configuration**:
     - Select the **`f(v)`** tab on the main display.
     - In the right-hand `f(v)` panel:
@@ -769,25 +854,26 @@ The **`f(v)`** display mode plots the instantaneous voltage of one or more input
 - **Evaluation Phase**:
   - **Expected Outcome**:
     - The display collapses into a single, sharp **straight diagonal line** passing through the origin (0, 0).
-    - The line extends from the bottom-left quadrant (-1.0 Vx, -1.0 Vy) to the top-right quadrant (+1.0 Vx, +1.0 Vy) at an exact +45^° angle (y = x).
-    - The diagonal line spans exactly 4.0 divisions horizontally (2 Vpp on ±2 V range) and 4.0 divisions vertically (2 Vpp on ±2 V range).
-    - The trace displays zero opening or loop area (indicating 0^° phase error).
+    - The line extends from the bottom-left quadrant (-1.0 Vx, -1.0 Vy) to the top-right quadrant (+1.0 Vx, +1.0 Vy) at an exact +45° angle (y = x).
+    - The diagonal line spans exactly 5.0 divisions horizontally (2 Vpp on ±2 V range) and 5.0 divisions vertically (2 Vpp on ±2 V range, where 1 div = 400 mV across ±5 div).
+    - The trace displays zero opening or loop area (indicating 0° phase error).
   - **Actual Result**: [ Pass / Fail ]
-  - **Pass Criteria**: Straight line at 45^° ± 1^°; zero enclosed ellipse area.
+  - **Pass Criteria**: Straight line at 45° ± 1°; zero enclosed ellipse area.
 
 ---
 
 #### TC-FV-02: Quadrature Phase (90° Phase Shift) & Circular/Elliptical Lissajous
+
 *Validates orthogonal 90° phase response, aspect ratio scaling, and circle symmetry.*
 
 - **Preparation Phase**:
   - **External Generator (Preferred)**:
     - Dual-channel generator with phase coupling.
-    - Ch A (X): Sine wave, 1.00 kHz, 2.00 Vpp, Phase 0^°.
-    - Ch B (Y): Sine wave, 1.00 kHz, 2.00 Vpp, Phase +90.0^°.
+    - Ch A (X): Sine wave, 1.00 kHz, 2.00 Vpp (amplitude 1.00 V), Phase 0°.
+    - Ch B (Y): Sine wave, 1.00 kHz, 2.00 Vpp (amplitude 1.00 V), Phase +90.0°.
   - **Internal Generator (Fallback)**:
-    - **Gen** tab -> Ch A: `Sine`, 1000 Hz, 2000 mVpp, Phase: 0^°.
-    - **Gen** tab -> Ch B: `Sine`, 1000 Hz, 2000 mVpp, Phase: 90^°.
+    - **Gen** tab -> Ch A: `Sine`, 1000 Hz, 2000 mVpp, Phase: 0°.
+    - **Gen** tab -> Ch B: `Sine`, 1000 Hz, 2000 mVpp, Phase: 90°.
   - **Oscilloscope Configuration**:
     - Mode: `f(v)` tab
     - Ch A: Enabled, `X-Axis` checked, `±2 V`
@@ -799,55 +885,57 @@ The **`f(v)`** display mode plots the instantaneous voltage of one or more input
 - **Evaluation Phase**:
   - **Expected Outcome**:
     - At equal amplitudes (2.0 Vpp each) and equal scales (±2 V), the trace forms a **perfect circle** centered at (0, 0).
-    - The circle has a diameter of exactly **4.0 divisions** along both the horizontal (X) and vertical (Y) axes.
-    - When Ch B amplitude is halved to 1.0 Vpp (or Ch B scale changed to ±5 V), the circle smoothly deforms into a vertically compressed **symmetric ellipse** with major axis = 4.0 div (horizontal) and minor axis = 2.0 div (vertical), with axes parallel to the graticule grid lines.
+    - The circle has a diameter of exactly **5.0 divisions** along both the horizontal (X) and vertical (Y) axes (2.0 Vpp on ±2 V range across ±5 divisions).
+    - When Ch B amplitude is halved to 1.0 Vpp (or Ch B scale changed to ±5 V), the circle smoothly deforms into a vertically compressed **symmetric ellipse** with major axis = 5.0 div (horizontal) and minor axis = 2.5 div (vertical, 1.0 Vpp on ±2 V range), with axes parallel to the graticule grid lines.
   - **Actual Result**: [ Pass / Fail ]
-  - **Pass Criteria**: Perfect circle at 90^° with aspect ratio 1.00 ± 0.03; axes strictly orthogonal to the grid.
+  - **Pass Criteria**: Perfect circle at 90° with aspect ratio 1.00 ± 0.03; axes strictly orthogonal to the grid.
 
 ---
 
 #### TC-FV-03: Anti-Phase (180° Phase Shift) & Inverted Diagonal Line
+
 *Validates 180° inverted phase response and negative slope diagonal mapping.*
 
 - **Preparation Phase**:
   - **External Generator (Preferred)**:
-    - Ch A (X): Sine wave, 1.00 kHz, 2.00 Vpp, Phase 0^°.
-    - Ch B (Y): Sine wave, 1.00 kHz, 2.00 Vpp, Phase 180.0^°.
+    - Ch A (X): Sine wave, 1.00 kHz, 2.00 Vpp (amplitude 1.00 V), Phase 0°.
+    - Ch B (Y): Sine wave, 1.00 kHz, 2.00 Vpp (amplitude 1.00 V), Phase 180.0°.
   - **Internal Generator (Fallback)**:
-    - **Gen** tab -> Ch A: `Sine`, 1000 Hz, 2000 mVpp, Phase: 0^°.
-    - **Gen** tab -> Ch B: `Sine`, 1000 Hz, 2000 mVpp, Phase: 180^°.
+    - **Gen** tab -> Ch A: `Sine`, 1000 Hz, 2000 mVpp, Phase: 0°.
+    - **Gen** tab -> Ch B: `Sine`, 1000 Hz, 2000 mVpp, Phase: 180°.
   - **Oscilloscope Configuration**: `f(v)` tab, Ch A (X) `±2 V`, Ch B (Y) `±2 V`.
 - **Run Phase**:
   1. Observe the orientation of the line in the `f(v)` display.
   2. Verify line linearity and absence of phase loop opening.
 - **Evaluation Phase**:
   - **Expected Outcome**:
-    - The trace displays as a sharp **straight diagonal line** with a negative slope (y = -x, 135^° or -45^°).
+    - The trace displays as a sharp **straight diagonal line** with a negative slope (y = -x, 135° or -45°).
     - It extends from the top-left quadrant (-1.0 Vx, +1.0 Vy) to the bottom-right quadrant (+1.0 Vx, -1.0 Vy).
     - Zero loop area; line thickness remains razor-sharp.
   - **Actual Result**: [ Pass / Fail ]
-  - **Pass Criteria**: Straight line at 135^° ± 1^° passing through origin (0, 0).
+  - **Pass Criteria**: Straight line at 135° ± 1° passing through origin (0, 0).
 
 ---
 
 #### TC-FV-04: Frequency Ratio 1:2 (Figure-Eight / Parabolic Lissajous)
+
 *Validates non-equal frequency harmonic plotting, multi-lobe Lissajous synthesis, and phase tracking.*
 
 - **Preparation Phase**:
   - **External Generator (Preferred)**:
-    - Ch A (X): Sine wave, 1.00 kHz, 2.00 Vpp, Phase 0^°.
-    - Ch B (Y): Sine wave, 2.00 kHz (2x frequency), 2.00 Vpp, Phase 90^°.
+    - Ch A (X): Sine wave, 1.00 kHz, 2.00 Vpp (amplitude 1.00 V), Phase 0°.
+    - Ch B (Y): Sine wave, 2.00 kHz (2x frequency), 2.00 Vpp (amplitude 1.00 V), Phase 90°.
   - **Internal Generator (Fallback)**:
-    - **Gen** tab -> Ch A: `Sine`, 1000 Hz, 2000 mVpp, Phase: 0^°.
-    - **Gen** tab -> Ch B: `Sine`, 2000 Hz, 2000 mVpp, Phase: 90^°.
+    - **Gen** tab -> Ch A: `Sine`, 1000 Hz, 2000 mVpp, Phase: 0°.
+    - **Gen** tab -> Ch B: `Sine`, 2000 Hz, 2000 mVpp, Phase: 90°.
   - **Oscilloscope Configuration**: `f(v)` tab, Ch A (X) `±2 V`, Ch B (Y) `±2 V`.
 - **Run Phase**:
   1. Observe the complex Lissajous curve on screen.
-  2. In the generator, adjust Ch B phase from 90^° to 0^°, then to 45^°.
+  2. In the generator, adjust Ch B phase from 90° to 0°, then to 45°.
 - **Evaluation Phase**:
   - **Expected Outcome**:
-    - At 1:2 frequency ratio and 90^° phase, the display renders a classic **parabolic curve / open bowl**.
-    - At 0^° phase, the curve crosses itself at (0, 0) to form a symmetric **figure-eight (∞)** pattern with two distinct lobes along the vertical axis.
+    - At 1:2 frequency ratio and 90° phase, the display renders a classic **parabolic curve / open bowl**.
+    - At 0° phase, the curve crosses itself at (0, 0) to form a symmetric **figure-eight (∞)** pattern with two distinct lobes along the vertical axis.
     - The curve is smoothly traced without gaps, broken vertices, or phase tearing.
   - **Actual Result**: [ Pass / Fail ]
   - **Pass Criteria**: Stable 1:2 Lissajous curve; correct topological transition between parabola and figure-eight with phase rotation.
@@ -859,10 +947,11 @@ The **`f(v)`** display mode plots the instantaneous voltage of one or more input
 ---
 
 #### TC-FV-05: X-Axis Channel Selection Reassignment
+
 *Validates dynamic X-axis argument assignment, mutual exclusion of X-axis radio checks, and axis swapping.*
 
 - **Preparation Phase**:
-  - Input: Ch A = 1 kHz Sine (1.0 Vpp), Ch B = 1 kHz Sine (2.0 Vpp), 90^° phase shift.
+  - Input: Ch A = 1 kHz Sine, 1.0 Vpp (amplitude 500 mV), Ch B = 1 kHz Sine, 2.0 Vpp (amplitude 1.0 V), 90° phase shift.
   - Oscilloscope: `f(v)` tab, Ch A currently set as `X-Axis`. Both channels on `±2 V`.
 - **Run Phase**:
   1. Observe the horizontal ellipse (Ch A is horizontal with 2 div width; Ch B is vertical with 4 div height).
@@ -879,10 +968,11 @@ The **`f(v)`** display mode plots the instantaneous voltage of one or more input
 ---
 
 #### TC-FV-06: Independent Channel Voltage Scaling (Voltage Range)
+
 *Validates independent vertical and horizontal coordinate transformation in X-Y space.*
 
 - **Preparation Phase**:
-  - Input: 1 kHz Sine on Ch A (2.0 Vpp) and Ch B (2.0 Vpp), 90^° phase shift (Circular Lissajous).
+  - Input: 1 kHz Sine on Ch A (2.0 Vpp, amplitude 1.0 V) and Ch B (2.0 Vpp, amplitude 1.0 V), 90° phase shift (Circular Lissajous).
   - Scope: `f(v)` tab, Ch A (X) `±2 V`, Ch B (Y) `±2 V` (displays 4x 4 div circle).
 - **Run Phase**:
   1. Change Ch A range dropdown from `±2 V` to `±5 V`.
@@ -901,6 +991,7 @@ The **`f(v)`** display mode plots the instantaneous voltage of one or more input
 ---
 
 #### TC-FV-07: Vertical/Horizontal Position Offset & Right-Click Reset
+
 *Validates X and Y coordinate translation dragging and right-click center restoration.*
 
 - **Preparation Phase**:
@@ -924,10 +1015,11 @@ The **`f(v)`** display mode plots the instantaneous voltage of one or more input
 ---
 
 #### TC-FV-08: Interactive Measurement Cursor & Differential Inspection (Vx, Vy)
+
 *Validates 2D crosshair coordinate tracking, instantaneous X and Y voltage readouts, and delta calculations.*
 
 - **Preparation Phase**:
-  - Input: 1 kHz Sine, 2.00 Vpp on Ch A (X) and Ch B (Y), 0^° phase shift (45^° diagonal line from -1V, -1V to +1V, +1V).
+  - Input: 1 kHz Sine, 2.00 Vpp (amplitude 1.00 V) on Ch A (X) and Ch B (Y), 0° phase shift (45° diagonal line from -1V, -1V to +1V, +1V).
   - Both channels on `±2 V`, centered at (0, 0).
 - **Run Phase**:
   1. Position mouse over the top-right end of the diagonal line.
@@ -960,16 +1052,19 @@ The **`f(v)`** display mode plots the instantaneous voltage of one or more input
 
 The **`FFT`** (Fast Fourier Transform / Discrete Fourier Transform) engine transforms raw time-domain digitized buffers into spectral magnitude distributions. This mode is utilized to measure spectral purity, harmonic distortion, intermodulation, carrier leakage, and spurious emissions.
 
-```
-       Magnitude (dBV / dBFS)
-          ▲
-      0 dB┤         │ (Fundamental Peak)
-          │         │
-    -20 dB┤         │             │ (3rd Harmonic)
-          │         │             │             │ (5th Harmonic)
-    -40 dB┤         │             │             │
-    -60 dB┤___.._...│....._.._....│...._.._.....│..... (Noise Floor)
-          └─────────┴─────────────┴─────────────┴──────► Frequency (Hz)
+```mermaid
+flowchart TB
+    subgraph Spectrum["Frequency Domain Spectrum (FFT)"]
+        direction TB
+        subgraph Peaks["Spectral Peaks & Harmonics"]
+            direction LR
+            H1["Fundamental (f0)<br/>0 dBV (Carrier)"]
+            H3["3rd Harmonic (3f0)<br/>-20 dBV (-20 dBc)"]
+            H5["5th Harmonic (5f0)<br/>-40 dBV (-40 dBc)"]
+        end
+        NF["Broadband Noise Floor (-60 to -80 dBV)"]
+        Peaks --> NF
+    end
 ```
 
 ---
@@ -979,10 +1074,11 @@ The **`FFT`** (Fast Fourier Transform / Discrete Fourier Transform) engine trans
 ---
 
 #### TC-FFT-01: Fundamental Spectral Peak Identification & Frequency Accuracy
+
 *Validates Fourier bin calculation, peak frequency interpolation, and dynamic range noise floor.*
 
 - **Preparation Phase**:
-  - **External Generator (Preferred)**: Pure Sine wave, 10.00 kHz, 2.00 Vpp (0.707 Vrms ≈ -3.01 dBV), 0 V offset, low THD (< 0.05%). Connect to Ch A.
+  - **External Generator (Preferred)**: Pure Sine wave, 10.00 kHz, 2.00 Vpp (amplitude 1.00 V / 0.707 Vrms ≈ -3.01 dBV), 0 V offset, low THD (< 0.05%). Connect to Ch A.
   - **Internal Generator (Fallback)**: **Gen** tab -> Sine, 10000 Hz, 2000 mVpp, Noise: `0 mV`.
   - **Oscilloscope Configuration**:
     - Select **`FFT`** tab on the main display.
@@ -1007,10 +1103,11 @@ The **`FFT`** (Fast Fourier Transform / Discrete Fourier Transform) engine trans
 ---
 
 #### TC-FFT-02: Harmonic Distortion & Square Wave Odd Harmonics
+
 *Validates Fourier series harmonic series decomposition (1f, 3f, 5f, 7f) and relative decibel attenuation.*
 
 - **Preparation Phase**:
-  - **External Generator (Preferred)**: Symmetrical Square wave (50.0% duty cycle), 1.00 kHz, 2.00 Vpp, 0 V offset, fast rise time (< 20 ns). Connect to Ch A.
+  - **External Generator (Preferred)**: Symmetrical Square wave (50.0% duty cycle), 1.00 kHz, 2.00 Vpp (amplitude 1.00 V), 0 V offset, fast rise time (< 20 ns). Connect to Ch A.
   - **Internal Generator (Fallback)**: **Gen** tab -> Square, 1000 Hz, 2000 mVpp.
   - **Oscilloscope Configuration**:
     - `FFT` tab, Ch A `±2 V`.
@@ -1034,10 +1131,11 @@ The **`FFT`** (Fast Fourier Transform / Discrete Fourier Transform) engine trans
 ---
 
 #### TC-FFT-03: FFT Windowing Function Comparison & Sidelobe Leakage
+
 *Validates spectral leakage suppression, main-lobe broadening, and window selection behavior.*
 
 - **Preparation Phase**:
-  - **External Generator (Preferred)**: Sine wave at an asynchronous non-integer bin frequency: 10.333 kHz, 2.00 Vpp, 0 V offset. Connect to Ch A.
+  - **External Generator (Preferred)**: Sine wave at an asynchronous non-integer bin frequency: 10.333 kHz, 2.00 Vpp (amplitude 1.00 V), 0 V offset. Connect to Ch A.
   - **Internal Generator (Fallback)**: **Gen** tab -> Sine, 10333 Hz, 2000 mVpp.
   - **Oscilloscope Configuration**: `FFT` tab, Ch A `±2 V`, Unit `dBV`.
 - **Run Phase**:
@@ -1048,12 +1146,14 @@ The **`FFT`** (Fast Fourier Transform / Discrete Fourier Transform) engine trans
   5. Select **`FlatTop`**.
 - **Evaluation Phase**:
   - **Expected Outcome**:
-    | Window Type | Main Lobe Width | Sidelobe Leakage / Skirt Behavior | Primary Application |
-    |---|---|---|---|
-    | `Rectangular` | Very narrow | Severe spectral leakage; wide skirts spreading into noise floor | Transients, bursts completely contained in buffer |
-    | `Hann` / `Hamming` | Moderate | High suppression; skirts drop rapidly > 30 dB | General-purpose continuous tones, speech |
-    | `Blackman-Harris` | Slightly wider | Exceptional sidelobe suppression (> 70 dB rejection); noise floor drops to baseline immediately | Harmonic distortion, searching for weak adjacent tones |
-    | `FlatTop` | Broad / flattened top | Moderate leakage; exact amplitude accuracy (± 0.1 dB) regardless of bin alignment | Calibration, precision voltage/amplitude measurement |
+
+
+    | Window Type        | Main Lobe Width       | Sidelobe Leakage / Skirt Behavior                                                               | Primary Application                                    |
+    | ------------------ | --------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+    | `Rectangular`      | Very narrow           | Severe spectral leakage; wide skirts spreading into noise floor                                 | Transients, bursts completely contained in buffer      |
+    | `Hann` / `Hamming` | Moderate              | High suppression; skirts drop rapidly > 30 dB                                                   | General-purpose continuous tones, speech               |
+    | `Blackman-Harris`  | Slightly wider        | Exceptional sidelobe suppression (> 70 dB rejection); noise floor drops to baseline immediately | Harmonic distortion, searching for weak adjacent tones |
+    | `FlatTop`          | Broad / flattened top | Moderate leakage; exact amplitude accuracy (± 0.1 dB) regardless of bin alignment              | Calibration, precision voltage/amplitude measurement   |
   - **Actual Result**: [ Pass / Fail ]
   - **Pass Criteria**: Visible spectral leakage suppression matching theoretical window properties; FlatTop yields maximum amplitude accuracy.
 
@@ -1064,10 +1164,11 @@ The **`FFT`** (Fast Fourier Transform / Discrete Fourier Transform) engine trans
 ---
 
 #### TC-FFT-04: Display Units & Amplitude Scaling (dBFS, Voltage, dBV, dBm)
+
 *Validates logarithmic decibel conversions, reference impedance scaling, and linear voltage mode.*
 
 - **Preparation Phase**:
-  - **External Generator (Preferred)**: Calibrated Sine wave, 1.00 kHz, 2.828 Vpp (1.000 Vrms). Connect to Ch A.
+  - **External Generator (Preferred)**: Calibrated Sine wave, 1.00 kHz, 2.828 Vpp (amplitude 1.414 V / 1.000 Vrms). Connect to Ch A.
   - **Internal Generator (Fallback)**: **Gen** tab -> Sine, 1000 Hz, 2828 mVpp.
   - **Oscilloscope Configuration**: `FFT` tab, Ch A Range `±5 V` (Full Scale ≈ 8 Vpp), Window: `FlatTop`.
 - **Run Phase**:
@@ -1081,19 +1182,22 @@ The **`FFT`** (Fast Fourier Transform / Discrete Fourier Transform) engine trans
   3. Observe the peak value and vertical axis unit markings at each setting.
 - **Evaluation Phase**:
   - **Expected Outcome**:
-    | Display Unit Mode | Expected Peak Reading for 1.00 Vrms Input | Reference Standard |
-    |---|---|---|
-    | **`Voltage`** | 1.00 V (± 0.05 V) | Linear Volts RMS |
-    | **`dBV`** | **0.0 dBV** (± 0.3 dB) | 20 log10(1.0 V / 1.0 V) |
-    | **`dBu`** | **+2.2 dBu** (± 0.3 dB) | 20 log10(1.0 V / 0.7746 V) |
-    | **`dBm`** | **+13.0 dBm** (± 0.3 dB) | 10 log10((1.0^2 / 50) / 0.001 W) |
-    | **`dBFS`** | Approximately **-9.0 dBFS** (± 1.0 dB) | Relative to scope ADC clipping rail |
+
+
+    | Display Unit Mode | Expected Peak Reading for 1.00 Vrms Input | Reference Standard                  |
+    | ----------------- | ----------------------------------------- | ----------------------------------- |
+    | **`Voltage`**     | 1.00 V (± 0.05 V)                        | Linear Volts RMS                    |
+    | **`dBV`**         | **0.0 dBV** (± 0.3 dB)                   | 20 log10(1.0 V / 1.0 V)             |
+    | **`dBu`**         | **+2.2 dBu** (± 0.3 dB)                  | 20 log10(1.0 V / 0.7746 V)          |
+    | **`dBm`**         | **+13.0 dBm** (± 0.3 dB)                 | 10 log10((1.0^2 / 50) / 0.001 W)    |
+    | **`dBFS`**        | Approximately**-9.0 dBFS** (± 1.0 dB)    | Relative to scope ADC clipping rail |
   - **Actual Result**: [ Pass / Fail ]
   - **Pass Criteria**: Readout values match mathematical conversions within <= ± 0.5 dB.
 
 ---
 
 #### TC-FFT-05: Logarithmic vs. Linear Frequency Horizontal Axis Scaling
+
 *Validates horizontal decade compression, decade tick alignment, and linear span expansion.*
 
 - **Preparation Phase**:
@@ -1115,10 +1219,11 @@ The **`FFT`** (Fast Fourier Transform / Discrete Fourier Transform) engine trans
 ---
 
 #### TC-FFT-06: Spectrum Persistence (Pers) & Peak Envelope Hold
+
 *Validates spectral peak accumulation, transient capture, and frequency-sweep tracking.*
 
 - **Preparation Phase**:
-  - **External Generator (Preferred)**: Frequency sweep, 1 kHz to 20 kHz, Sweep time 2.0 s, Sine wave, 1.0 Vpp. Connect to Ch A.
+  - **External Generator (Preferred)**: Frequency sweep, 1 kHz to 20 kHz, Sweep time 2.0 s, Sine wave, 1.0 Vpp (amplitude 500 mV). Connect to Ch A.
   - **Internal Generator (Fallback)**: **Gen** tab -> Sweep mode: `Up`, Low: `1000 Hz`, High: `20000 Hz`, Step: `500 Hz`, Δ t: `0.05 s`.
   - **Oscilloscope Configuration**: `FFT` tab, Ch A `±2 V`, Unit `dBV`.
 - **Run Phase**:
@@ -1138,10 +1243,11 @@ The **`FFT`** (Fast Fourier Transform / Discrete Fourier Transform) engine trans
 ---
 
 #### TC-FFT-07: Interactive Spectral Cursor & Peak Frequency / Amplitude Readout
+
 *Validates single-cursor spectral tracking, interpolated peak extraction, and dB readout.*
 
 - **Preparation Phase**:
-  - Input: 5.00 kHz Sine wave, 2.00 Vpp (-3.0 dBV), 0 V offset on Ch A.
+  - Input: 5.00 kHz Sine wave, 2.00 Vpp (amplitude 1.00 V / -3.0 dBV), 0 V offset on Ch A.
   - Oscilloscope: `FFT` tab, Ch A `±2 V`, Unit `dBV`, Window: `FlatTop`.
 - **Run Phase**:
   1. Move mouse cursor over the peak at 5.00 kHz.
@@ -1166,10 +1272,11 @@ The **`FFT`** (Fast Fourier Transform / Discrete Fourier Transform) engine trans
 ---
 
 #### TC-FFT-08: Differential Spectral Cursors (ΔF, ΔdB)
+
 *Validates dual-cursor delta frequency, relative harmonic attenuation, and intermodulation spacing.*
 
 - **Preparation Phase**:
-  - Input: 1.00 kHz Square wave (2.0 Vpp) on Ch A (Fundamental at 1 kHz, 3rd harmonic at 3 kHz).
+  - Input: 1.00 kHz Square wave, 2.0 Vpp (amplitude 1.0 V) on Ch A (Fundamental at 1 kHz, 3rd harmonic at 3 kHz).
   - Scope: `FFT` tab, Unit `dBV`, Window: `FlatTop`.
 - **Run Phase**:
   1. Position mouse on the apex of the fundamental peak (1.00 kHz).
@@ -1196,12 +1303,13 @@ The **`FFT`** (Fast Fourier Transform / Discrete Fourier Transform) engine trans
 ---
 
 #### TC-FFT-09: Dual-Channel Spectrum Inspection (Ch A vs. Ch B)
+
 *Validates multi-channel concurrent FFT transforms, independent spectrum rendering, and color alignment.*
 
 - **Preparation Phase**:
   - **External Generator (Preferred)**:
-    - Ch A: 2.00 kHz Sine, 1.00 Vpp.
-    - Ch B: 7.00 kHz Sine, 1.00 Vpp.
+    - Ch A: 2.00 kHz Sine, 1.00 Vpp (amplitude 500 mV).
+    - Ch B: 7.00 kHz Sine, 1.00 Vpp (amplitude 500 mV).
   - **Internal Generator (Fallback)**:
     - **Gen** tab -> Ch A: `Sine`, 2000 Hz, 1000 mVpp.
     - **Gen** tab -> Ch B: `Sine`, 7000 Hz, 1000 mVpp.
@@ -1221,10 +1329,11 @@ The **`FFT`** (Fast Fourier Transform / Discrete Fourier Transform) engine trans
 ---
 
 #### TC-FFT-10: Input Range Sensitivity & Noise Floor Dynamic Range
+
 *Validates ADC front-end gain influence on spectral noise floor and quantization noise.*
 
 - **Preparation Phase**:
-  - Low-amplitude signal: 10.0 kHz Sine, 50 mVpp (17.7 mVrms ≈ -35 dBV). Connect to Ch A.
+  - Low-amplitude signal: 10.0 kHz Sine, 50 mVpp (amplitude 25 mV / 17.7 mVrms ≈ -35 dBV). Connect to Ch A.
   - Scope: `FFT` tab, Unit `dBV`, Window: `Hann`.
 - **Run Phase**:
   1. Set Ch A range dropdown to **`±10 V`** (High full-scale range).
@@ -1271,6 +1380,7 @@ The **`f(f)`** mode executes automated, synchronized stepped frequency sweeps ac
 ---
 
 #### TC-FF-01: Unity Gain Flat Loopback Baseline (BNC Thru Cable Verification)
+
 *Validates measurement channel balance, baseline magnitude flatness, and zero phase offset.*
 
 - **Preparation Phase**:
@@ -1278,7 +1388,7 @@ The **`f(f)`** mode executes automated, synchronized stepped frequency sweeps ac
     - Connect generator output to a 50Ω BNC T-adapter.
     - Route one leg directly to **Channel A** (Reference Input).
     - Route the second leg via an equal-length BNC cable directly to **Channel B** (DUT Response).
-    - Generator Amplitude: 2.00 Vpp, Offset: 0 V.
+    - Generator Amplitude: 2.00 Vpp (amplitude 1.00 V), Offset: 0 V.
   - **Internal Generator (Fallback)**:
     - Connect PicoScope front-panel **Gen** output via BNC cable and T-splitter to both **Ch A** and **Ch B**.
     - In demo mode (`-demo` / `-sim`), internal loopback is routed automatically in software.
@@ -1298,14 +1408,15 @@ The **`f(f)`** mode executes automated, synchronized stepped frequency sweeps ac
 - **Evaluation Phase**:
   - **Expected Outcome**:
     - **Magnitude Response (|H(f)|)**: Perfectly flat line across all four decades (100 Hz to 100 kHz) sitting at **0.0 dB** (± 0.2 dB).
-    - **Phase Response (Φ(f))**: Flat line sitting at **0.0^°** (± 1.5^°), verifying zero phase difference between channels.
+    - **Phase Response (Φ(f))**: Flat line sitting at **0.0°** (± 1.5°), verifying zero phase difference between channels.
     - Zero unexpected peaks, notches, or measurement dropouts.
   - **Actual Result**: [ Pass / Fail ]
-  - **Pass Criteria**: Magnitude 0.0 dB ± 0.2 dB; phase 0^° ± 2^° across entire sweep span.
+  - **Pass Criteria**: Magnitude 0.0 dB ± 0.2 dB; phase 0° ± 2° across entire sweep span.
 
 ---
 
 #### TC-FF-02: 1st-Order Low-Pass Filter Cutoff & Roll-off Verification
+
 *Validates -3 dB cutoff frequency detection, -20 dB/decade roll-off slope, and -45° phase lag.*
 
 - **Preparation Phase**:
@@ -1326,16 +1437,17 @@ The **`f(f)`** mode executes automated, synchronized stepped frequency sweeps ac
   3. After sweep completes, inspect the low-frequency passband, the cutoff transition, and the high-frequency stopband.
 - **Evaluation Phase**:
   - **Expected Outcome**:
-    - **Passband (10 Hz - 100 Hz)**: Magnitude is flat at **0.0 dB** (± 0.3 dB); phase is approximately **0^°** (± 3^°).
-    - **Cutoff Point (fc = 1.00 kHz)**: Magnitude drops to **-3.0 dB** (± 0.5 dB); phase crosses **-45.0^°** (± 3.0^°).
+    - **Passband (10 Hz - 100 Hz)**: Magnitude is flat at **0.0 dB** (± 0.3 dB); phase is approximately **0°** (± 3°).
+    - **Cutoff Point (fc = 1.00 kHz)**: Magnitude drops to **-3.0 dB** (± 0.5 dB); phase crosses **-45.0°** (± 3.0°).
     - **Stopband (10 kHz - 100 kHz)**: Magnitude rolls off with a constant slope of **-20.0 dB/decade** (at 10 kHz, magnitude is -20 dB ± 1 dB; at 100 kHz, magnitude is -40 dB ± 1.5 dB).
-    - **High-Frequency Phase Limit**: Phase asymptotically approaches **-90.0^°** lag.
+    - **High-Frequency Phase Limit**: Phase asymptotically approaches **-90.0°** lag.
   - **Actual Result**: [ Pass / Fail ]
-  - **Pass Criteria**: Cutoff magnitude -3.0 dB ± 0.5 dB at 1 kHz; cutoff phase -45^° ± 3^°; roll-off slope -20 dB/decade ± 1 dB.
+  - **Pass Criteria**: Cutoff magnitude -3.0 dB ± 0.5 dB at 1 kHz; cutoff phase -45° ± 3°; roll-off slope -20 dB/decade ± 1 dB.
 
 ---
 
 #### TC-FF-03: High-Pass Filter Characterization
+
 *Validates high-pass passband transmission, +45° phase lead at cutoff, and +20 dB/decade rejection.*
 
 - **Preparation Phase**:
@@ -1353,14 +1465,15 @@ The **`f(f)`** mode executes automated, synchronized stepped frequency sweeps ac
 - **Evaluation Phase**:
   - **Expected Outcome**:
     - **Stopband (10 Hz - 100 Hz)**: Magnitude displays a rising slope of **+20.0 dB/decade** (at 100 Hz, magnitude is approx. -20 dB; at 10 Hz, approx. -40 dB).
-    - **Cutoff (fc = 1.00 kHz)**: Magnitude reads **-3.0 dB** (± 0.5 dB); phase displays **+45.0^° lead** (± 3.0^°).
-    - **Passband (10 kHz - 100 kHz)**: Magnitude reaches unity gain **0.0 dB** (± 0.3 dB); phase settles to **0.0^°**.
+    - **Cutoff (fc = 1.00 kHz)**: Magnitude reads **-3.0 dB** (± 0.5 dB); phase displays **+45.0° lead** (± 3.0°).
+    - **Passband (10 kHz - 100 kHz)**: Magnitude reaches unity gain **0.0 dB** (± 0.3 dB); phase settles to **0.0°**.
   - **Actual Result**: [ Pass / Fail ]
-  - **Pass Criteria**: High-pass -3 dB point at 1 kHz ± 50 Hz with +45^° phase lead; +20 dB/decade stopband slope.
+  - **Pass Criteria**: High-pass -3 dB point at 1 kHz ± 50 Hz with +45° phase lead; +20 dB/decade stopband slope.
 
 ---
 
 #### TC-FF-04: 2nd-Order Band-Pass Filter (Center Frequency, Q, Phase Inversion)
+
 *Validates resonant peak transmission, 3 dB bandwidth calculation, and 180° total phase swing.*
 
 - **Preparation Phase**:
@@ -1380,11 +1493,11 @@ The **`f(f)`** mode executes automated, synchronized stepped frequency sweeps ac
     - Magnitude response peaks sharply at **10.0 kHz** with near 0 dB attenuation.
     - Symmetrical roll-off on both sides of the resonance frequency.
     - **Phase Response**:
-      - Below resonance (1 kHz): Phase leads at approximately **+90.0^°**.
-      - At resonance (10.0 kHz): Phase crosses **exactly 0.0^°** with a steep negative slope.
-      - Above resonance (100 kHz): Phase lags at approximately **-90.0^°** (total 180^° phase excursion).
+      - Below resonance (1 kHz): Phase leads at approximately **+90.0°**.
+      - At resonance (10.0 kHz): Phase crosses **exactly 0.0°** with a steep negative slope.
+      - Above resonance (100 kHz): Phase lags at approximately **-90.0°** (total 180° phase excursion).
   - **Actual Result**: [ Pass / Fail ]
-  - **Pass Criteria**: Center frequency 10.0 kHz ± 2%; phase zero-crossing at resonance apex within ± 3^°.
+  - **Pass Criteria**: Center frequency 10.0 kHz ± 2%; phase zero-crossing at resonance apex within ± 3°.
 
 ---
 
@@ -1393,6 +1506,7 @@ The **`f(f)`** mode executes automated, synchronized stepped frequency sweeps ac
 ---
 
 #### TC-FF-05: Sweep Resolution & Points per Decade (Pts/dec)
+
 *Validates logarithmic frequency step resolution, frequency interpolation, and execution duration.*
 
 - **Preparation Phase**:
@@ -1411,6 +1525,7 @@ The **`f(f)`** mode executes automated, synchronized stepped frequency sweeps ac
 ---
 
 #### TC-FF-06: Cycles / Dwell Time Parameter Tuning
+
 *Validates measurement settling time, low-frequency cycle evaluation, and noise rejection.*
 
 - **Preparation Phase**:
@@ -1429,6 +1544,7 @@ The **`f(f)`** mode executes automated, synchronized stepped frequency sweeps ac
 ---
 
 #### TC-FF-07: Auto-Ranging (-ff-auto-range) Dynamic Gain Tracking
+
 *Validates dynamic hardware amplifier ranging during sweep to maximize ADC dynamic range.*
 
 - **Preparation Phase**:
@@ -1453,6 +1569,7 @@ The **`f(f)`** mode executes automated, synchronized stepped frequency sweeps ac
 ---
 
 #### TC-FF-08: Signal Source Selection (External SCPI Generator vs. Internal AWG)
+
 *Validates SCPI USB command dispatch, frequency register synchronization, and fallback internal AWG routing.*
 
 - **Preparation Phase**:
@@ -1476,6 +1593,7 @@ The **`f(f)`** mode executes automated, synchronized stepped frequency sweeps ac
 ---
 
 #### TC-FF-09: Interactive Bode Measurement Cursor (F, Gain in dB, Phase in Deg)
+
 *Validates single-cursor Bode plot tracking, dual-axis coordinate extraction, and readout display.*
 
 - **Preparation Phase**:
@@ -1495,8 +1613,8 @@ The **`f(f)`** mode executes automated, synchronized stepped frequency sweeps ac
       ChB Mag: -3.0 dB (Cur: -3.0 dB)
       ChB Phase: -45.0° (Cur: -45.0°)
       ```
-    - At 1.00 kHz: Magnitude reads -3.0 dB ± 0.3 dB; Phase reads -45^° ± 3^°.
-    - At 10.0 kHz: Magnitude reads -20.0 dB ± 0.8 dB; Phase reads -84^° ± 3^°.
+    - At 1.00 kHz: Magnitude reads -3.0 dB ± 0.3 dB; Phase reads -45° ± 3°.
+    - At 10.0 kHz: Magnitude reads -20.0 dB ± 0.8 dB; Phase reads -84° ± 3°.
     - Releasing right mouse button clears cursor overlay.
   - **Actual Result**: [ Pass / Fail ]
   - **Pass Criteria**: Cursor precisely interpolates frequency, gain in dB, and phase in degrees simultaneously.
@@ -1504,6 +1622,7 @@ The **`f(f)`** mode executes automated, synchronized stepped frequency sweeps ac
 ---
 
 #### TC-FF-10: Differential Bode Cursors & -3 dB Bandwidth Measurement
+
 *Validates dual-cursor differential frequency (bandwidth), delta gain (attenuation), and delta phase.*
 
 - **Preparation Phase**:
@@ -1517,7 +1636,7 @@ The **`f(f)`** mode executes automated, synchronized stepped frequency sweeps ac
   6. Press **`Delete`** key to clear reference marker.
 - **Evaluation Phase**:
   - **Expected Outcome**:
-    - Yellow reference crosshair anchors at (100 Hz, 0.0 dB, 0.0^°).
+    - Yellow reference crosshair anchors at (100 Hz, 0.0 dB, 0.0°).
     - Probing at the cutoff frequency (1.00 kHz) displays:
       ```text
       F: 1.00 kHz
@@ -1540,61 +1659,63 @@ The **`f(f)`** mode executes automated, synchronized stepped frequency sweeps ac
 
 ## 8. Master Test Execution Sign-Off Matrix
 
-| Test ID | Test Case Name | Target Mode | Target Subsystem | Generator Used | Result (P/F) | Tested By | Date |
-|---|---|---|---|---|---|---|---|
-| **TC-FT-01** | Continuous Acquisition (Run) | `f(t)` Time | Engine / Raster | [ ] Ext / [ ] Int | | | |
-| **TC-FT-02** | Acquisition Freeze (Stop) | `f(t)` Time | State Machine | [ ] Ext / [ ] Int | | | |
-| **TC-FT-03** | Single-Shot Transient Capture | `f(t)` Time | Trigger / Memory | [ ] Ext / [ ] Int | | | |
-| **TC-FT-04** | Vertical Scale Sensitivity (Voltage Range) | `f(t)` Time | Analog Gain / ADC | [ ] Ext / [ ] Int | | | |
-| **TC-FT-05** | Coupling Modes (AC vs. DC) | `f(t)` Time | Front-End Filter | [ ] Ext / [ ] Int | | | |
-| **TC-FT-06** | Vertical Offset & Right-Click Reset | `f(t)` Time | Offset DAC / GUI | [ ] Ext / [ ] Int | | | |
-| **TC-FT-07** | Waveform Inversion (`Inv`) | `f(t)` Time | Math Pipeline | [ ] Ext / [ ] Int | | | |
-| **TC-FT-08** | Probe Attenuation (`X10`) | `f(t)` Time | Display Scaling | [ ] Ext / [ ] Int | | | |
-| **TC-FT-09** | Multi-Channel Display (Ch A & Ch B) | `f(t)` Time | Interleaving / Color | [ ] Ext / [ ] Int | | | |
-| **TC-FT-10** | Timebase Scaling (T/div) | `f(t)` Time | Timebase Clock | [ ] Ext / [ ] Int | | | |
-| **TC-FT-11** | Interpolation (Linear/Sinc/Dot) | `f(t)` Time | Reconstruction DSP | [ ] Ext / [ ] Int | | | |
-| **TC-FT-12** | Resolution (High-Res/ED/Norm) | `f(t)` Time | Decimation Engine | [ ] Ext / [ ] Int | | | |
-| **TC-FT-13** | Edge Trigger Slope (Rise/Fall) | `f(t)` Time | Trigger Comparator | [ ] Ext / [ ] Int | | | |
-| **TC-FT-14** | Trigger Level Dragging & Tracking | `f(t)` Time | Trigger DAC / GUI | [ ] Ext / [ ] Int | | | |
-| **TC-FT-15** | Trigger Hysteresis Adjustment | `f(t)` Time | Noise Rejection | [ ] Ext / [ ] Int | | | |
-| **TC-FT-16** | Trigger Delay (Pre/Post Trigger) | `f(t)` Time | Ring Buffer Timing | [ ] Ext / [ ] Int | | | |
-| **TC-FT-17** | Trigger Sweep Modes (Auto/Repeat) | `f(t)` Time | Sweep Sequencer | [ ] Ext / [ ] Int | | | |
-| **TC-FT-18** | Dynamic Measurement Cursor | `f(t)` Time | Cursor Engine | [ ] Ext / [ ] Int | | | |
-| **TC-FT-19** | Persistent Reference & Delta Markers | `f(t)` Time | Math / Delta | [ ] Ext / [ ] Int | | | |
-| **TC-FT-20** | Marker Deletion (Delete Key) | `f(t)` Time | Event Handler | [ ] Ext / [ ] Int | | | |
-| **TC-FT-21** | Time Zoom Window Activation | `f(t)` Time | Multi-Window UI | [ ] Ext / [ ] Int | | | |
-| **TC-FT-22** | Viewport Panning in Time Zoom | `f(t)` Time | Deep Buffer Sync | [ ] Ext / [ ] Int | | | |
-| **TC-FT-23** | Phosphor Persistence (`Pers`) | `f(t)` Time | Raster Accumulator | [ ] Ext / [ ] Int | | | |
-| **TC-FT-24** | Screenshot Export ("R" & "W") | `f(t)` Time | Canvas Serialization| [ ] Ext / [ ] Int | | | |
-| **TC-FT-25** | Animated GIF Recording (`-gif`) | `f(t)` Time | Video Encoding | [ ] Ext / [ ] Int | | | |
-| **TC-FV-01** | In-Phase Signals (0°) Straight Line | `f(v)` X-Y | 2D Transfer Ratio | [ ] Ext / [ ] Int | | | |
-| **TC-FV-02** | Quadrature Phase (90°) Circle/Ellipse| `f(v)` X-Y | Orthogonal Mapping | [ ] Ext / [ ] Int | | | |
-| **TC-FV-03** | Anti-Phase (180°) Inverted Diagonal | `f(v)` X-Y | Polarity Mapping | [ ] Ext / [ ] Int | | | |
-| **TC-FV-04** | Frequency Ratio 1:2 Figure-Eight | `f(v)` X-Y | Harmonic Lissajous | [ ] Ext / [ ] Int | | | |
-| **TC-FV-05** | X-Axis Channel Reassignment | `f(v)` X-Y | Input Multiplexing | [ ] Ext / [ ] Int | | | |
-| **TC-FV-06** | Independent Voltage Scaling | `f(v)` X-Y | Dual Scale Mapping | [ ] Ext / [ ] Int | | | |
-| **TC-FV-07** | Offset Dragging & Right-Click Reset | `f(v)` X-Y | 2D Center Dragging | [ ] Ext / [ ] Int | | | |
-| **TC-FV-08** | 2D Cursor & Differential (Vx, Vy) | `f(v)` X-Y | Coordinate Engine | [ ] Ext / [ ] Int | | | |
-| **TC-FFT-01**| Fundamental Spectral Peak Accuracy | `FFT` Spectrum | DFT Bin Calculation | [ ] Ext / [ ] Int | | | |
-| **TC-FFT-02**| Harmonic Distortion (Square Wave) | `FFT` Spectrum | Harmonic Purity | [ ] Ext / [ ] Int | | | |
-| **TC-FFT-03**| Windowing Functions Leakage Check | `FFT` Spectrum | Windowing DSP | [ ] Ext / [ ] Int | | | |
-| **TC-FFT-04**| Display Units (dBFS, V, dBV, dBm) | `FFT` Spectrum | Unit Scaling | [ ] Ext / [ ] Int | | | |
-| **TC-FFT-05**| Logarithmic vs. Linear Span | `FFT` Spectrum | Horizontal Scale | [ ] Ext / [ ] Int | | | |
-| **TC-FFT-06**| Spectral Persistence (`Pers`) | `FFT` Spectrum | Peak Accumulator | [ ] Ext / [ ] Int | | | |
-| **TC-FFT-07**| Interactive Peak Cursor | `FFT` Spectrum | Peak Tracking | [ ] Ext / [ ] Int | | | |
-| **TC-FFT-08**| Differential Spectral Cursors | `FFT` Spectrum | Delta F / Delta dB | [ ] Ext / [ ] Int | | | |
-| **TC-FFT-09**| Dual-Channel Spectrum Inspection | `FFT` Spectrum | Multi-Trace DFT | [ ] Ext / [ ] Int | | | |
-| **TC-FFT-10**| Range Sensitivity & Floor Dynamic Range| `FFT` Spectrum | Pre-amp / SFDR | [ ] Ext / [ ] Int | | | |
-| **TC-FF-01** | Unity Gain Loopback Baseline | `f(f)` Bode | Calibration Zero | [ ] Ext / [ ] Int | | | |
-| **TC-FF-02** | 1st-Order Low-Pass Filter Cutoff | `f(f)` Bode | -3dB / Roll-off | [ ] Ext / [ ] Int | | | |
-| **TC-FF-03** | High-Pass Filter Characterization | `f(f)` Bode | Phase Lead / Rejection| [ ] Ext / [ ] Int | | | |
-| **TC-FF-04** | 2nd-Order RLC Band-Pass Filter | `f(f)` Bode | Resonance / Q / Phase| [ ] Ext / [ ] Int | | | |
-| **TC-FF-05** | Sweep Resolution (`Pts/dec`) | `f(f)` Bode | Density / Duration | [ ] Ext / [ ] Int | | | |
-| **TC-FF-06** | Cycles / Dwell Tuning | `f(f)` Bode | Low-Freq Settling | [ ] Ext / [ ] Int | | | |
-| **TC-FF-07** | Auto-Ranging (`-ff-auto-range`) | `f(f)` Bode | Dynamic Range Boost| [ ] Ext / [ ] Int | | | |
-| **TC-FF-08** | SCPI External Gen vs. Internal AWG | `f(f)` Bode | Generator Dispatch | [ ] Ext / [ ] Int | | | |
-| **TC-FF-09** | Interactive Bode Cursor (dB & Phase) | `f(f)` Bode | Point Evaluation | [ ] Ext / [ ] Int | | | |
-| **TC-FF-10** | Differential Bode Cursors (Bandwidth)| `f(f)` Bode | -3dB Bandwidth | [ ] Ext / [ ] Int | | | |
+
+| Test ID       | Test Case Name                                        | Target Mode    | Target Subsystem         | Generator Used    | Result (P/F) | Tested By | Date |
+| ------------- | ----------------------------------------------------- | -------------- | ------------------------ | ----------------- | ------------ | --------- | ---- |
+| **TC-FT-01**  | Continuous Acquisition (Run)                          | `f(t)` Time    | Engine / Raster          | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FT-02**  | Acquisition Freeze (Stop)                             | `f(t)` Time    | State Machine            | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FT-03**  | Single-Shot Transient Capture                         | `f(t)` Time    | Trigger / Memory         | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FT-04**  | Vertical Scale Sensitivity (Voltage Range)            | `f(t)` Time    | Analog Gain / ADC        | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FT-05**  | Coupling Modes (AC vs. DC)                            | `f(t)` Time    | Front-End Filter         | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FT-06**  | Vertical Offset & Right-Click Reset                   | `f(t)` Time    | Offset DAC / GUI         | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FT-07**  | Waveform Inversion (`Inv`)                            | `f(t)` Time    | Math Pipeline            | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FT-08**  | Probe Attenuation (`X10`)                             | `f(t)` Time    | Display Scaling          | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FT-09**  | Multi-Channel Display (Ch A & Ch B)                   | `f(t)` Time    | Interleaving / Color     | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FT-10**  | Timebase Scaling (T/div)                              | `f(t)` Time    | Timebase Clock           | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FT-11**  | Interpolation (Linear/Sinc/Dot)                       | `f(t)` Time    | Reconstruction DSP       | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FT-12**  | Resolution (High-Res/ED/Norm)                         | `f(t)` Time    | Decimation Engine        | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FT-13**  | Edge Trigger Slope (Rise/Fall)                        | `f(t)` Time    | Trigger Comparator       | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FT-14**  | Trigger Level Dragging & Tracking                     | `f(t)` Time    | Trigger DAC / GUI        | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FT-15**  | Trigger Hysteresis Adjustment                         | `f(t)` Time    | Noise Rejection          | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FT-16**  | Trigger Delay (Pre/Post Trigger)                      | `f(t)` Time    | Ring Buffer Timing       | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FT-17**  | Trigger Sweep Modes (Auto/Repeat)                     | `f(t)` Time    | Sweep Sequencer          | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FT-17a** | ETS Trigger Threshold Sweep (Int AWG may fail > 4 mV) | `f(t)` Time    | ETS Interleave / Trigger | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FT-18**  | Dynamic Measurement Cursor                            | `f(t)` Time    | Cursor Engine            | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FT-19**  | Persistent Reference & Delta Markers                  | `f(t)` Time    | Math / Delta             | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FT-20**  | Marker Deletion (Delete Key)                          | `f(t)` Time    | Event Handler            | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FT-21**  | Time Zoom Window Activation                           | `f(t)` Time    | Multi-Window UI          | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FT-22**  | Viewport Panning in Time Zoom                         | `f(t)` Time    | Deep Buffer Sync         | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FT-23**  | Phosphor Persistence (`Pers`)                         | `f(t)` Time    | Raster Accumulator       | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FT-24**  | Screenshot Export ("R" & "W")                         | `f(t)` Time    | Canvas Serialization     | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FT-25**  | Animated GIF Recording (`-gif`)                       | `f(t)` Time    | Video Encoding           | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FV-01**  | In-Phase Signals (0°) Straight Line                  | `f(v)` X-Y     | 2D Transfer Ratio        | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FV-02**  | Quadrature Phase (90°) Circle/Ellipse                | `f(v)` X-Y     | Orthogonal Mapping       | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FV-03**  | Anti-Phase (180°) Inverted Diagonal                  | `f(v)` X-Y     | Polarity Mapping         | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FV-04**  | Frequency Ratio 1:2 Figure-Eight                      | `f(v)` X-Y     | Harmonic Lissajous       | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FV-05**  | X-Axis Channel Reassignment                           | `f(v)` X-Y     | Input Multiplexing       | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FV-06**  | Independent Voltage Scaling                           | `f(v)` X-Y     | Dual Scale Mapping       | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FV-07**  | Offset Dragging & Right-Click Reset                   | `f(v)` X-Y     | 2D Center Dragging       | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FV-08**  | 2D Cursor & Differential (Vx, Vy)                     | `f(v)` X-Y     | Coordinate Engine        | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FFT-01** | Fundamental Spectral Peak Accuracy                    | `FFT` Spectrum | DFT Bin Calculation      | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FFT-02** | Harmonic Distortion (Square Wave)                     | `FFT` Spectrum | Harmonic Purity          | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FFT-03** | Windowing Functions Leakage Check                     | `FFT` Spectrum | Windowing DSP            | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FFT-04** | Display Units (dBFS, V, dBV, dBm)                     | `FFT` Spectrum | Unit Scaling             | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FFT-05** | Logarithmic vs. Linear Span                           | `FFT` Spectrum | Horizontal Scale         | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FFT-06** | Spectral Persistence (`Pers`)                         | `FFT` Spectrum | Peak Accumulator         | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FFT-07** | Interactive Peak Cursor                               | `FFT` Spectrum | Peak Tracking            | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FFT-08** | Differential Spectral Cursors                         | `FFT` Spectrum | Delta F / Delta dB       | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FFT-09** | Dual-Channel Spectrum Inspection                      | `FFT` Spectrum | Multi-Trace DFT          | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FFT-10** | Range Sensitivity & Floor Dynamic Range               | `FFT` Spectrum | Pre-amp / SFDR           | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FF-01**  | Unity Gain Loopback Baseline                          | `f(f)` Bode    | Calibration Zero         | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FF-02**  | 1st-Order Low-Pass Filter Cutoff                      | `f(f)` Bode    | -3dB / Roll-off          | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FF-03**  | High-Pass Filter Characterization                     | `f(f)` Bode    | Phase Lead / Rejection   | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FF-04**  | 2nd-Order RLC Band-Pass Filter                        | `f(f)` Bode    | Resonance / Q / Phase    | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FF-05**  | Sweep Resolution (`Pts/dec`)                          | `f(f)` Bode    | Density / Duration       | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FF-06**  | Cycles / Dwell Tuning                                 | `f(f)` Bode    | Low-Freq Settling        | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FF-07**  | Auto-Ranging (`-ff-auto-range`)                       | `f(f)` Bode    | Dynamic Range Boost      | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FF-08**  | SCPI External Gen vs. Internal AWG                    | `f(f)` Bode    | Generator Dispatch       | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FF-09**  | Interactive Bode Cursor (dB & Phase)                  | `f(f)` Bode    | Point Evaluation         | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FF-10**  | Differential Bode Cursors (Bandwidth)                 | `f(f)` Bode    | -3dB Bandwidth           | [ ] Ext / [ ] Int |              |           |      |
 
 ---
 

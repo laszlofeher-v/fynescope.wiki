@@ -4,7 +4,7 @@
 
 ## Building on Windows
 
-This section describes how to build `fynescope` natively on Windows 10/11 (64-bit).
+This section describes how to build `fynescope` natively on Windows 11 (64-bit).
 
 ### 1. Get the Source
 
@@ -326,14 +326,9 @@ Launch the binary inside an active desktop session (X11 or Wayland):
 ./fynescope
 ```
 
-> **Touchscreen & Small Displays:** If running on a 7" or small LCD/touchscreen (e.g. 800×480 or 1024×600), scale the interface using the `FYNE_SCALE` environment variable and `-screensize` flag:
-> ```bash
-> FYNE_SCALE=0.8 ./fynescope -screensize=1024x600 -demo
-> ```
-
 ### 6. Cross-Compiling from PC (Optional)
 
-`fyne-cross` uses containers to package cross-compilers and target graphics libraries. It requires **Docker** or **Podman** installed and running on your host PC.
+`fyne-cross` uses containers to package cross-compilers and target graphics libraries. It requires **Docker** installed and running on your host PC.
 
 #### Step 1: Install and configure Docker
 
@@ -351,8 +346,6 @@ sudo usermod -aG docker $USER
 # Reload group membership in current shell
 newgrp docker
 ```
-
-*(On Windows or macOS, install and launch Docker Desktop or Podman Desktop instead).*
 
 #### Step 2: Verify Docker access
 
@@ -374,11 +367,6 @@ go install github.com/fyne-io/fyne-cross@latest
 fyne-cross linux -arch=arm64 -tags=demo
 ```
 
-If using Podman instead of Docker, specify `--engine=podman`:
-
-```bash
-fyne-cross linux -arch=arm64 -tags=demo --engine=podman
-```
 
 The compiled binary will be placed at:
 
@@ -393,9 +381,6 @@ Transfer the compiled binary to your Pi:
 ```bash
 scp fyne-cross/bin/linux-arm64/fynescope pi@<pi-ip-address>:~/
 ```
-
-> **Don't want to use Docker/containers?**  
-> Simply build natively on the Raspberry Pi itself as described in steps 1–4 above. Native builds only require standard `apt` packages and `go build`, with no containers needed.
 
 ---
 
@@ -430,6 +415,6 @@ Adjust the scale of the entire application (fonts, icons, padding) using the `FY
 
 | OS / Shell | Command |
 |------------|---------|
-| **Linux / macOS** | `FYNE_SCALE=1.5 ./fynescope` |
+| **Linux** | `FYNE_SCALE=1.5 ./fynescope` |
 | **Windows (Command Prompt)** | `set FYNE_SCALE=1.5 && fynescope.exe` |
 

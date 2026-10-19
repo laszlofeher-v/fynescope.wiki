@@ -4,6 +4,24 @@ Fynescope provides a comprehensive hardware-accelerated triggering architecture 
 
 ---
 
+## Real-Time Trigger Status Indicator
+
+A dedicated status badge on the top toolbar displays the real-time trigger state for every acquired buffer:
+
+| Status Badge | Importance / Color | Description |
+|---|---|---|
+| **`Trig'd`** | Green (`Success`) | A genuine trigger event was recognized by the analog threshold or MSO digital condition and released the acquisition. |
+| **`Wait`** | Yellow / Orange (`Warning`) | The scope is armed and waiting for a qualifying trigger event (e.g. in Repeat or Single sweep mode). |
+| **`Auto`** | Yellow / Orange (`Warning`) | The auto-trigger timeout elapsed without detecting a qualifying event in auto-trigger supported modes (Simple, Advanced, Window); an automatic trigger was forced so the waveform continues refreshing. |
+| **`Stop`** | Red (`Danger`) | Scope acquisition is stopped or paused. |
+
+> [!NOTE]
+> Trigger types that require a pulse-width qualifier (PWQ) or do not support hardware auto-trigger timeouts (specifically: **Window PW**, **Window Dropout**, **Interval**, **Pulse Width**, **Dropout**, **Runt**, and **Rise/Fall**) display **`Wait`** instead of **`Auto`** while waiting for a qualifying event, even when the trigger mode is set to Auto.
+
+In client/server setups (such as the Remote GUI architecture), trigger state evaluation is synchronized across TCP so remote clients reflect the true hardware trigger state in real time.
+
+---
+
 ## Trigger Types Overview
 
 Select the active trigger type from the **Type** dropdown in the right-hand **Time Division** panel.
