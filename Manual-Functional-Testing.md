@@ -1017,15 +1017,15 @@ The **`f(v)`** display mode plots the instantaneous voltage of one or more input
   7. Press **`Delete`** key to clear reference marker.
 - **Evaluation Phase**:
   - **Expected Outcome**:
-    - Single right-click displays gray crosshairs and reads:
+    - Single right-click displays gray crosshairs and reads cursor position voltages directly (signal values and `Cur:` labels are omitted in `f(v)` mode because complex Lissajous curves can have many overlapping or intersecting signal points):
       ```text
-      ChA (X): +1.00 V (Cur: +1.00 V)
-      ChB (Y): +1.00 V (Cur: +1.00 V)
+      ChA(X): +1.0V
+      ChB(Y): +1.0V
       ```
-    - Differential measurement anchored at (0, 0) and probed at (+1V, +1V) reads:
+    - Differential measurement anchored at (0, 0) and probed at (+1V, +1V) displays inline delta values:
       ```text
-      ΔChA: +1.00 V
-      ΔChB: +1.00 V
+      ChA(X): +1.0V ΔV: +1.0V
+      ChB(Y): +1.0V ΔV: +1.0V
       ```
     - Tolerances: ± 30 mV on both axes.
     - Pressing `Delete` clears the yellow reference crosshair immediately.

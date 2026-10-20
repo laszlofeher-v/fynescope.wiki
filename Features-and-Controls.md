@@ -81,12 +81,15 @@ Each digital port features an independent hardware voltage threshold comparator:
 - **Voltage Range**: Scroll on the voltage range dropdown or click to select vertical scales from ±20 mV up to ±20 V.
 
 ### Measurement Cursors & Persistent Markers
-- **Dynamic Measurement Cursor**: **Right-click** anywhere on the active waveform raster. A measurement cursor appears at that exact mouse position, displaying real-time time (T), voltage (V), and frequency (F = 1/T) coordinates.
+- **Dynamic Measurement Cursor**: **Right-click** anywhere on the active waveform raster. A measurement cursor appears at that exact mouse position, displaying real-time coordinate readouts:
+  - **Time-Domain `f(t)` / FFT / Bode `f(f)`**: Displays both the signal value at the cursor domain coordinate and the vertical cursor position `(Cur: ...)`.
+  - **X-Y Mode `f(v)`**: Displays the cursor position voltages directly (`ChA(X): ...`, `ChB(Y): ...`) and omits signal sample values, eliminating ambiguity since complex Lissajous curves can contain multiple intersecting or overlapping trace points at any given coordinate.
 - **Persistent Reference Point**: Hold **Shift + Right Click** to anchor a persistent reference marker.
 - **Differential Measurements (Δ)**: Placing subsequent reference points automatically calculates and displays the delta values:
-  - **ΔT**: Time difference between markers.
-  - **ΔV**: Voltage difference between markers.
-  - **ΔF**: Equivalent frequency (1/Delta T).
+  - **`f(t)`**: **ΔT** (time difference), **ΔV** (voltage difference), and **ΔF** (equivalent frequency 1/ΔT).
+  - **`f(v)`**: Inline **ΔV** on X and Y channel readouts (`ΔV: ...`).
+  - **`FFT`**: **ΔF** (frequency difference) and **ΔV** (magnitude difference).
+  - **`f(f)`**: **ΔF** (frequency difference), **Δ** (magnitude gain and phase differences).
 - **Deleting Markers**: Hover the mouse over an existing reference marker and press the **Delete** or **Backspace** key on your keyboard to remove it.
 
 ### Trigger Controls
