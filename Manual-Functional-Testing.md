@@ -792,7 +792,7 @@ Before beginning the test suite, ensure the following prerequisites are met:
      - Adjust timebase.
      - Drag vertical offset up and down.
      - Right-click to display dynamic measurement cursor.
-  4. Click the **`GIF`** button again (or stop icon) to terminate recording.
+  4. Click the **`GIF`** button again to terminate recording.
   5. Inspect the generated `.gif` file in an image viewer or browser.
 - **Evaluation Phase**:
   - **Expected Outcome**:
@@ -809,20 +809,6 @@ Before beginning the test suite, ensure the following prerequisites are met:
 ## 5. Part II: X-Y Plotting Mode f(v) (Lissajous & Phase Analysis)
 
 The **`f(v)`** display mode plots the instantaneous voltage of one or more input channels (Y-axis) against a designated base channel (X-axis). This mode eliminates the time domain to visualize phase relationships, non-linear transfer characteristics, component I-V curves, and Lissajous patterns.
-
-```mermaid
-flowchart TB
-    subgraph Plot["X-Y Plane f(v)"]
-        direction TB
-        Y_POS["+V_y (Ch Y Amplitude)"]
-        subgraph Trace["90° Phase Shift"]
-            ELLIPSE(["90° Phase Ellipse / Circle<br/>V_x = V_0 sin(ωt)<br/>V_y = V_0 cos(ωt)"])
-        end
-        Y_NEG["-V_y"]
-        X_NEG["-V_x"] --- ELLIPSE --- X_POS["+V_x (Ch X Argument)"]
-        Y_POS --- ELLIPSE --- Y_NEG
-    end
-```
 
 ---
 
@@ -954,14 +940,14 @@ flowchart TB
   - Input: Ch A = 1 kHz Sine, 1.0 Vpp (amplitude 500 mV), Ch B = 1 kHz Sine, 2.0 Vpp (amplitude 1.0 V), 90° phase shift.
   - Oscilloscope: `f(v)` tab, Ch A currently set as `X-Axis`. Both channels on `±2 V`.
 - **Run Phase**:
-  1. Observe the horizontal ellipse (Ch A is horizontal with 2 div width; Ch B is vertical with 4 div height).
+  1. Observe the vertically oriented ellipse (Ch A is horizontal with 2.5 div width; Ch B is vertical with 5.0 div height, where 1 div = 400 mV on `±2 V` scale).
   2. In the `f(v)` panel, click the **`X-Axis`** checkbox on **Channel B**.
   3. Observe the `X-Axis` checkbox on Channel A and the rendered raster.
 - **Evaluation Phase**:
   - **Expected Outcome**:
     - Checking `X-Axis` on Channel B automatically unchecks `X-Axis` on Channel A (strict single-selection radio behavior).
     - The display instantly inverts axes: Channel B becomes the horizontal argument (X), and Channel A becomes the vertical output (Y).
-    - The ellipse orientation swaps immediately from vertical to horizontal (major axis becomes horizontal with 4 div width, minor axis becomes vertical with 2 div height).
+    - The ellipse orientation swaps immediately from vertical to horizontal (major axis becomes horizontal with 5.0 div width, minor axis becomes vertical with 2.5 div height).
   - **Actual Result**: [ Pass / Fail ]
   - **Pass Criteria**: Instantaneous axis swap without UI lockup or stale raster artifacts.
 
@@ -973,7 +959,7 @@ flowchart TB
 
 - **Preparation Phase**:
   - Input: 1 kHz Sine on Ch A (2.0 Vpp, amplitude 1.0 V) and Ch B (2.0 Vpp, amplitude 1.0 V), 90° phase shift (Circular Lissajous).
-  - Scope: `f(v)` tab, Ch A (X) `±2 V`, Ch B (Y) `±2 V` (displays 4x 4 div circle).
+  - Scope: `f(v)` tab, Ch A (X) `±2 V`, Ch B (Y) `±2 V` (displays 5.0 x 5.0 div circle).
 - **Run Phase**:
   1. Change Ch A range dropdown from `±2 V` to `±5 V`.
   2. Observe the horizontal dimension of the circle.
@@ -982,8 +968,8 @@ flowchart TB
   5. Restore both channels to `±2 V`.
 - **Evaluation Phase**:
   - **Expected Outcome**:
-    - Changing Ch A to `±5 V` compresses the pattern **strictly along the horizontal axis** from 4 div to 2 div (2 Vpp on ±5 V range), leaving vertical height unaffected.
-    - Changing Ch B to `±1 V` expands the pattern **strictly along the vertical axis** from 4 div to 10 div (2 Vpp on ±1 V range), reaching the top and bottom rails.
+    - Changing Ch A to `±5 V` compresses the pattern **strictly along the horizontal axis** from 5.0 div to 2.0 div (2 Vpp on ±5 V range), leaving vertical height unaffected.
+    - Changing Ch B to `±1 V` expands the pattern **strictly along the vertical axis** from 5.0 div to 10.0 div (2 Vpp on ±1 V range), reaching the top and bottom rails.
     - Each channel scales independently with zero orthogonal crosstalk.
   - **Actual Result**: [ Pass / Fail ]
   - **Pass Criteria**: Axis dimensions scale strictly inversely proportional to selected Voltage Range within <= ± 2%.
