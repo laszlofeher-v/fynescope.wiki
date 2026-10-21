@@ -867,12 +867,12 @@ The **`f(v)`** display mode plots the instantaneous voltage of one or more input
 - **Run Phase**:
   1. Observe the Lissajous pattern rendered in the `f(v)` central raster.
   2. Verify vertical and horizontal dimensions across the grid.
-  3. Change Ch B amplitude to 1.00 Vpp (or change Ch B scale to `±5 V`).
+  3. Change Ch B amplitude to 1.00 Vpp.
 - **Evaluation Phase**:
   - **Expected Outcome**:
     - At equal amplitudes (2.0 Vpp each) and equal scales (±2 V), the trace forms a **perfect circle** centered at (0, 0).
     - The circle has a diameter of exactly **5.0 divisions** along both the horizontal (X) and vertical (Y) axes (2.0 Vpp on ±2 V range across ±5 divisions).
-    - When Ch B amplitude is halved to 1.0 Vpp (or Ch B scale changed to ±5 V), the circle smoothly deforms into a vertically compressed **symmetric ellipse** with major axis = 5.0 div (horizontal) and minor axis = 2.5 div (vertical, 1.0 Vpp on ±2 V range), with axes parallel to the graticule grid lines.
+    - When Ch B amplitude is halved to 1.0 Vpp, the circle smoothly deforms into a vertically compressed **symmetric ellipse** with major axis = 5.0 div (horizontal) and minor axis = 2.5 div (vertical, 1.0 Vpp on ±2 V range), with axes parallel to the graticule grid lines.
   - **Actual Result**: [ Pass / Fail ]
   - **Pass Criteria**: Perfect circle at 90° with aspect ratio 1.00 ± 0.03; axes strictly orthogonal to the grid.
 
@@ -1038,21 +1038,6 @@ The **`f(v)`** display mode plots the instantaneous voltage of one or more input
 
 The **`FFT`** (Fast Fourier Transform / Discrete Fourier Transform) engine transforms raw time-domain digitized buffers into spectral magnitude distributions. This mode is utilized to measure spectral purity, harmonic distortion, intermodulation, carrier leakage, and spurious emissions.
 
-```mermaid
-flowchart TB
-    subgraph Spectrum["Frequency Domain Spectrum (FFT)"]
-        direction TB
-        subgraph Peaks["Spectral Peaks & Harmonics"]
-            direction LR
-            H1["Fundamental (f0)<br/>0 dBV (Carrier)"]
-            H3["3rd Harmonic (3f0)<br/>-20 dBV (-20 dBc)"]
-            H5["5th Harmonic (5f0)<br/>-40 dBV (-40 dBc)"]
-        end
-        NF["Broadband Noise Floor (-60 to -80 dBV)"]
-        Peaks --> NF
-    end
-```
-
 ---
 
 ### Category 10: Spectral Purity & Harmonic Analysis
@@ -1070,6 +1055,10 @@ flowchart TB
     - Select **`FFT`** tab on the main display.
     - Channel A: Enabled, Range `±2 V`, Coupling `DC`, Probe `1X`.
     - Windowing: `Hann` (or `Blackman-Harris`).
+    - Minimum frequency = 500 Hz.
+    - Maximum frequency = 100 kHz.
+    - Sample Rate: 10 MS/s.
+    - Bins: 1048576
     - Display Unit: `dBV`.
     - Frequency Scale: Linear or Log.
 - **Run Phase**:
@@ -1097,9 +1086,13 @@ flowchart TB
   - **Internal Generator (Fallback)**: **Gen** tab -> Square, 1000 Hz, 2000 mVpp.
   - **Oscilloscope Configuration**:
     - `FFT` tab, Ch A `±2 V`.
-    - Windowing: `FlatTop` or `Hann`.
+    - Minimum frequency = 0 Hz.
+    - Maximum frequency = 10 kHz.
+    - Sample Rate: 10 MS/s.
+    - Bins: 1048576
     - Display Unit: `dBV`.
-    - Frequency Axis: Linear, Span encompassing up to 10 kHz.
+    - Windowing: `FlatTop` or `Hann`.
+    - Frequency Axis: Linear.
 - **Run Phase**:
   1. Observe the harmonic spectrum displayed on the `FFT` raster.
   2. Identify the fundamental frequency peak and subsequent harmonic spikes.
@@ -1134,12 +1127,12 @@ flowchart TB
   - **Expected Outcome**:
 
 
-    | Window Type        | Main Lobe Width       | Sidelobe Leakage / Skirt Behavior                                                               | Primary Application                                    |
-    | ------------------ | --------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-    | `Rectangular`      | Very narrow           | Severe spectral leakage; wide skirts spreading into noise floor                                 | Transients, bursts completely contained in buffer      |
-    | `Hann` / `Hamming` | Moderate              | High suppression; skirts drop rapidly > 30 dB                                                   | General-purpose continuous tones, speech               |
-    | `Blackman-Harris`  | Slightly wider        | Exceptional sidelobe suppression (> 70 dB rejection); noise floor drops to baseline immediately | Harmonic distortion, searching for weak adjacent tones |
-    | `FlatTop`          | Broad / flattened top | Moderate leakage; exact amplitude accuracy (± 0.1 dB) regardless of bin alignment              | Calibration, precision voltage/amplitude measurement   |
+    | Window Type        | Main Lobe Width       | Sidelobe Leakage / Skirt Behavior                                                               |
+    | ------------------ | --------------------- | ----------------------------------------------------------------------------------------------- |
+    | `Rectangular`      | Very narrow           | Severe spectral leakage; wide skirts spreading into noise floor                                 |
+    | `Hann` / `Hamming` | Moderate              | High suppression; skirts drop rapidly > 30 dB                                                   | 
+    | `Blackman-Harris`  | Slightly wider        | Exceptional sidelobe suppression (> 70 dB rejection); noise floor drops to baseline immediately |
+    | `FlatTop`          | Broad / flattened top | Moderate leakage; exact amplitude accuracy (± 0.1 dB) regardless of bin alignment                 |
   - **Actual Result**: [ Pass / Fail ]
   - **Pass Criteria**: Visible spectral leakage suppression matching theoretical window properties; FlatTop yields maximum amplitude accuracy.
 
@@ -1234,7 +1227,7 @@ flowchart TB
 
 - **Preparation Phase**:
   - Input: 5.00 kHz Sine wave, 2.00 Vpp (amplitude 1.00 V / -3.0 dBV), 0 V offset on Ch A.
-  - Oscilloscope: `FFT` tab, Ch A `±2 V`, Unit `dBV`, Window: `FlatTop`.
+  - Oscilloscope: `FFT` tab, Ch A `±2 V`, Unit `dBV`, Window: `FlatTop`, 1 MS/s Bins: 131072, Min: 0 Hz, Max: 10 kHz.
 - **Run Phase**:
   1. Move mouse cursor over the peak at 5.00 kHz.
   2. **Right-click and hold** the mouse button.
@@ -1263,7 +1256,8 @@ flowchart TB
 
 - **Preparation Phase**:
   - Input: 1.00 kHz Square wave, 2.0 Vpp (amplitude 1.0 V) on Ch A (Fundamental at 1 kHz, 3rd harmonic at 3 kHz).
-  - Scope: `FFT` tab, Unit `dBV`, Window: `FlatTop`.
+  - Scope: `FFT` tab, Unit `dBV`, Window: `FlatTop`, 1 MS/s Bins: 
+  131072, Min: 0 Hz, Max: 10 kHz.
 - **Run Phase**:
   1. Position mouse on the apex of the fundamental peak (1.00 kHz).
   2. Press **`Shift + Right-Click`** to anchor reference marker.
@@ -1345,19 +1339,6 @@ flowchart TB
 
 The **`f(f)`** mode executes automated, synchronized stepped frequency sweeps across a Device Under Test (DUT). By measuring the ratio of the output response (Vout) relative to the reference stimulus (Vin) at discrete frequency steps, `fynescope` constructs comprehensive **Bode Plots** displaying transfer gain/attenuation (in dB) and phase shift (in degrees) across logarithmic frequency spans.
 
-```
-       Gain (dB)                                                Phase (deg)
-          ▲                                                          ▲
-      0 dB┼──────────────.                                     +90°  ┼ 
-          │               \ (-3 dB Cutoff)                           │
-    -10 dB┤                \                                     0°  ┼─────────── (0° Phase)
-          │                 \                                        │
-    -20 dB┤                  \ (-20 dB/dec Roll-off)           -45°  ┼     .     (-45° at fc)
-          │                   \                                      │      \
-    -40 dB┤                    \                               -90°  ┼───────'── (-90° Lag)
-          └──────────────┬───────────────────► Frequency (Hz)        └───────────► Frequency (Hz)
-                        f_c
-```
 
 ---
 
