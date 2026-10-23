@@ -247,7 +247,9 @@ go test -v ./...
 
 ## Building for Raspberry Pi (Linux)
 
-Tested on Raspberry Pi OS (64-bit / Bookworm). Building natively on a Raspberry Pi 4 or 5 is recommended.
+Tested on Raspberry Pi OS (64-bit / Bookworm).
+- **Full GUI (`fynescope`)**: Building natively on a Raspberry Pi 4 or 5 is recommended due to graphical requirements and desktop memory headroom.
+- **Headless Server (`fynescope-server`)**: The **Raspberry Pi Zero 2 W** is an explicitly tested 64-bit (ARM64) platform. Because `fynescope-server` is purely headless (no Fyne or OpenGL dependencies), it runs efficiently within the Zero 2 W's resource envelope, serving waveforms over the network to remote GUI clients.
 
 ### 1. Prerequisites
 
@@ -312,6 +314,7 @@ go mod tidy
 | Demo mode (no hardware/drivers required) | `go build -tags=demo -o fynescope .` |
 | Hardware & SCPI generator support | `go build -tags=scpi -o fynescope .` |
 | C-level simulator | `go build -tags=sim -o fynescope .` |
+| Headless server (`fynescope-server`) | `go build -o fynescope-server ./cmd/fynescope-server/` |
 | Embed version and build date | `go build -ldflags="-X main.GitUUID=$(git rev-parse --short HEAD) -X main.BuildDate=$(date +%Y-%m-%d)" -o fynescope .` |
 
 ### 5. Running and Display Settings

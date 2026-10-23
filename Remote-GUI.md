@@ -8,7 +8,7 @@ This is distinct from the existing [Remote HTTPS REST API](Remote-API), which pr
 
 ## Use Cases
 
-- **Rack-mounted or embedded instruments**: The PicoScope is attached to a dedicated headless Linux machine (e.g. Raspberry Pi, NUC, rack server); an engineer runs the GUI from their desktop.
+- **Rack-mounted or embedded instruments**: The PicoScope is attached to a dedicated headless Linux machine (e.g. Raspberry Pi Zero 2 W, Raspberry Pi 4/5, NUC, rack server); an engineer runs the GUI from their desktop.
 - **Remote lab access**: Access a scope in a lab network from a workstation or laptop without installing PicoScope drivers locally.
 - **Thin-client setups**: A single scope server hosts the hardware; multiple operators (one at a time) connect with lightweight clients.
 - **Driver isolation**: The server is the only binary that needs the PicoScope SDK (`libps2000a`, `libusb`). The client is CGo-free and builds with a plain `go build`.
@@ -61,7 +61,19 @@ Queries are correlated with atomic 64-bit request IDs so multiple in-flight RPCs
 go build -o fynescope-server ./cmd/fynescope-server/
 ```
 
-The server binary requires the PicoScope SDK to be installed (`libps2000a.so` on Linux, `ps2000a.dll` on Windows). It does **not** import `fyne` or the `gui` package.
+The server binary requires the PicoScope SDK to be installed (`libps2000a.so` on Linux, `ps2000a.dll` on Windows). It does **not** import `fyne` or the `gui` package, keeping it lightweight, fast to compile, and free of OpenGL or windowing dependencies.
+
+#### Tested Platforms for `fynescope-server`
+
+| Platform | Architecture | Status | Notes |
+|---|---|---|---|
+| **Raspberry Pi OS (Raspberry Pi Zero 2 W)** | **ARM64 (64-bit)** | **Tested** | Dedicated compact, low-power headless server attached directly to the PicoScope |
+| Raspberry Pi OS (Raspberry Pi 4 / 5) | ARM64 (64-bit) | Tested | Headless server |
+| Ubuntu 24.04 LTS (desktop / server) | x86-64 | Tested | Headless server |
+| Windows 11 | x86-64 | Tested | Headless server |
+
+> [!NOTE]
+> The **Raspberry Pi Zero 2 W** is an explicitly tested 64-bit platform (`aarch64` / `arm64`) for `fynescope-server`. While running the full graphical Fyne desktop application on a Zero 2 W is constrained by its 512 MB RAM and GPU limits, `fynescope-server` is entirely headless: it consumes minimal memory and CPU, making the Zero 2 W an ideal, low-cost micro-appliance to interface directly with the PicoScope hardware over USB and serve waveforms over TCP/Wi-Fi.
 
 ### Remote GUI Client (display machine)
 
