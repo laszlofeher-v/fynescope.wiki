@@ -31,7 +31,10 @@ Compared to Pico Technology's official [PicoScope 7](https://www.picotech.com/os
 
 ## Measurements & Automated Analysis
 
-- **Automated Parameter Set**: Basic waveform measurements (Vmin, Vmax, frequency, period) are calculated and exposed via the UI and the HTTPS REST API (`/api/measurements`). PicoScope 7 offers dozens of additional automated statistical measurements (such as THD, SINAD, overshoot, preshoot, fall time, duty cycle, phase angle, and power factor).
+- **Limited Automated Waveform Measurements (No Auto-Setup)**:
+  - **No automated hardware configuration**: No oscilloscope parameters (such as timebase, voltage range, or trigger level) are set or adjusted automatically — there is no automated "Auto-Setup" or "Auto-Scale" button.
+  - **Basic calculated metrics only**: The application calculates only a small set of scalar waveform measurements from acquired samples: **Vmin, Vmax, Vpp, Vmean, Vrms, frequency, and period** (available via on-screen measurement cursors and the REST API at `/api/measurements`).
+  - **No advanced statistical parameter suite**: PicoScope 7 offers dozens of automated measurements (such as rise time, fall time, duty cycle, pulse width, overshoot, preshoot, jitter, phase angle, and power factor), along with persistent on-screen measurement tables and statistical tracking (min, max, mean, standard deviation).
 - **No DeepMeasure**: Cycle-by-cycle automated parameter extraction and statistical distribution analysis across millions of waveform cycles is not implemented.
 - **No Mask Limit Testing**: Automated pass/fail mask limit testing against tolerance bands is not supported.
 - **Virtual Channels**: Virtual channels support arbitrary mathematical expressions (`+`, `-`, `*`, `/`, trigonometric, logarithmic, exponential, and power functions) evaluated sample-by-sample on physical channels (`A`–`D`). Expression-based integration, differentiation, FFT-domain operations, and referencing other virtual channels are not yet supported.
@@ -70,3 +73,16 @@ Compared to Pico Technology's official [PicoScope 7](https://www.picotech.com/os
   - Arbitrary Waveform Generator (AWG) custom waveform buffer saving and loading in binary format.
 - **Unsupported Formats**: Saving or opening proprietary PicoScope `.psdata` or `.mat` capture archives is not supported.
 - **Deep History Buffer**: Navigating backward through a circular buffer of thousands of prior acquisitions is not available; the interface displays the most recently captured waveform buffer.
+
+---
+
+## Testing & Code Coverage
+
+- **Low Automated Coverage in GUI & Entry Points**:
+  - While core controllers, DSP math routines, settings serialization, and protocol decoders have high unit test coverage, the graphical interface layer (`gui/`, ~32% statement coverage) and top-level application orchestration (`main` / `fynescope`, ~14% statement coverage) have low automated unit test coverage.
+  - Secondary entry points, including `cmd/fynescope-server` and the `web` streaming server, lack dedicated automated unit tests.
+- **Hardware Driver Testing Constraints**:
+  - Automated tests execute exclusively using software signal synthesis (`-tags=demo`) or C mock drivers (`-tags=sim`).
+  - Direct CGo bindings (`ps2000a/`), physical USB communication quirks, and true analog front-end response cannot be exercised in CI without physical PicoScope hardware attached.
+- **Reliance on Fuzzing & Manual Testing**:
+  - To mitigate coverage gaps in the UI and state-machine transitions, stability validation relies heavily on the randomized UI stress fuzzer (see [Testing and Debugging](Testing-and-Debugging)) and comprehensive manual execution procedures (see [Manual Functional Testing](Manual-Functional-Testing)).
