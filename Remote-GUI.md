@@ -238,7 +238,6 @@ You forgot to pass `-server host:port` to `fynescope-remote`.
 - Check the server logs for errors (`-loglevel info`).
 
 **High latency / dropped frames**  
-- Use the **Suggest Sample Count** slider to reduce the acquisition buffer size.
 - Check network bandwidth between server and client.
 - Ensure no other heavy traffic is sharing the link.
 
