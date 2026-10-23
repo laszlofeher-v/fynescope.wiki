@@ -33,7 +33,7 @@ Compared to Pico Technology's official [PicoScope 7](https://www.picotech.com/os
 
 - **Limited Automated Waveform Measurements (No Auto-Setup)**:
   - **No automated hardware configuration**: No oscilloscope parameters (such as timebase, voltage range, or trigger level) are set or adjusted automatically — there is no automated "Auto-Setup" or "Auto-Scale" button.
-  - **Basic calculated metrics only**: The application calculates only a small set of scalar waveform measurements from acquired samples: **Vmin, Vmax, Vpp, Vmean, Vrms, frequency, and period** (available via on-screen measurement cursors and the REST API at `/api/measurements`).
+  - **Basic calculated metrics only**: The application calculates only a small set of scalar waveform measurements from acquired samples: **Vmin, Vmax, frequency, and period** (available via on-screen measurement cursors and the REST API at `/api/measurements`).
   - **No advanced statistical parameter suite**: PicoScope 7 offers dozens of automated measurements (such as rise time, fall time, duty cycle, pulse width, overshoot, preshoot, jitter, phase angle, and power factor), along with persistent on-screen measurement tables and statistical tracking (min, max, mean, standard deviation).
 - **No DeepMeasure**: Cycle-by-cycle automated parameter extraction and statistical distribution analysis across millions of waveform cycles is not implemented.
 - **No Mask Limit Testing**: Automated pass/fail mask limit testing against tolerance bands is not supported.
