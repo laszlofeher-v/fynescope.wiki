@@ -1,5 +1,76 @@
 # Getting Started
+## Quick Tour: Using Demo Mode
 
+Fynescope includes a built-in pure-Go software simulator that runs without physical hardware or drivers. Demo mode is ideal for exploring the interface, learning controls, testing triggers, and evaluating protocol decoders.
+
+### 1. Launching Demo Mode
+
+Start Fynescope with the `-demo` flag:
+
+```bash
+# Default 4-channel demo mode
+./fynescope-demo-linux-amd64
+
+# Simulate 2 analog channels
+./fynescope-demo-linux-amd64  -chcount=2
+```
+
+### 2. Setting Numbers with 7-Segment Displays (`disp7`)
+
+Fynescope uses custom 7-segment digital displays (`disp7`) for numerical inputs such as generator frequency, amplitude, offset, trigger thresholds, timebase, and sweep intervals.
+
+Each display provides fast, ergonomic interaction using the mouse and keyboard:
+
+- **Hover & Focus**: Move the mouse pointer over any digit. An underline indicator highlights the active digit, and the widget automatically captures input focus.
+- **Scroll Wheel**:
+  - **Scroll Up**: Increments the value by the power of 10 under the cursor (+10^position). For example, scrolling over the hundreds digit increments by 100.
+  - **Scroll Down**: Decrements the value by 10^position.
+- **Click & Drag**:
+  - **Left-Click**: Clears the clicked digit immediately to `0`.
+  - **Click & Drag**: Clears digits to `0` continuously as the mouse sweeps over them.
+- **Keyboard Entry** (while hovered or focused):
+  - **`0`–`9`**: Replaces the highlighted digit with the typed number and automatically advances the cursor to the right (next lower-order digit) for sequential numeric entry.
+  - **Up / Down Arrow**: Increments or decrements the value at the active digit position.
+  - **Left / Right Arrow**: Moves the active digit cursor left (higher-order) or right (lower-order).
+  - **Backspace**: Resets the current digit to `0` and steps the cursor to the left.
+  - **Delete**: Resets the current digit to `0` and steps the cursor to the right.
+
+> **Tip:** Hexadecimal displays (`disp16`), used for SPI and I²C address/data fields, follow the same interaction model with support for `0`–`9` and `A`–`F`.
+
+### 3. Setting Up the Signal Generators
+
+In demo mode, every simulated analog channel has an **independent software function generator**:
+
+1. Click the **Gen** tab on the right-side control dock.
+2. Select a channel sub-tab (`Ch A`, `Ch B`, etc.). Each tab's controls match the trace color of that channel.
+3. Check the **`On`** checkbox to activate the generator output.
+4. Check the **`Digital`** checkbox to switch from coarse slider controls to full-precision `disp7` numerical inputs.
+5. Configure signal parameters:
+   - **Waveform**: Select from the dropdown (e.g., `Sine`, `Square`, `Triangle`, `RampUp`, `RampDown`, `SinC`, `Gaussian`, `HalfSine`, `DcVoltage`, `Arbitrary`, `SpiClock`, `SpiData`, `I2cClock`, `I2cData`).
+   - **Frequency (`Frq`)**: Set output frequency in Hz using the `disp7` display.
+   - **Amplitude (`Amplitude`) & Offset (`Offset`)**: Set peak amplitude and DC offset in volts.
+   - **Phase (`Phase`)**: Set static phase shift in degrees (0°–360°) to test multi-phase relationships or Lissajous patterns in f(v) mode.
+   - **Rise/Fall Time**: For `Square` and `Ramp` waves, adjust edge slew rate as a percentage of the wave period.
+   - **Noise & Jitter**: Inject voltage noise (`Noise` in mV) or phase noise jitter (`Phase Noise` in degrees) to simulate real-world signal imperfections.
+   - **Frequency Sweep**: Set the sweep selector to `Up`, `Down`, `Up down`, or `Down up` and configure `Low`, `High`, `Step` frequencies, and step dwell time (`∆t`).
+   - **Operation Mode**: Toggle between `Normal`, `PRBS` (pseudo-random binary sequence bitstream), and `White Noise`.
+   - **Trigger Calc**: Choose between `Interpolated` (fast sample interpolation) and `Fine-grained` (continuous mathematical function evaluation).
+   - **Waveform Editor**: Click **Open Waveform Editor** to draw custom arbitrary waveforms.
+   - **Undock**: Click **Undock** to pop out generator controls into an independent floating window.
+
+### 4. Getting a Stable Trace on the Display
+
+To lock onto the generated waveform and view a clear signal:
+
+1. **Activate Channel**: Select f(t) tab. Click on the blue checkbox at letter A,
+2. **Vertical Scale (`Volt/Div`)**: Adjust the channel's vertical scale (e.g., 500 mV/div or 1 V/div) so the waveform comfortably fits the screen height.
+3. **Timebase (`Time/Div`)**: Set the horizontal time scale so 2 to 4 complete cycles appear across the 10 grid divisions (e.g., for a 1 kHz signal with a 1 ms period, select 200 µs/div or 500 µs/div).
+4. **Trigger**:
+   - Set the trig checkbox of Ch A.
+   - Set the mode to **`Auto`** or **`Repeat`**.
+   - Set the trigger level within the signal's peak-to-peak voltage range (e.g., 0 V). A solid trigger indicator confirms the trace is locked.
+
+---
 ---
 
 ## Building on Windows
@@ -421,3 +492,13 @@ Adjust the scale of the entire application (fonts, icons, padding) using the `FY
 | **Linux** | `FYNE_SCALE=1.5 ./fynescope` |
 | **Windows (Command Prompt)** | `set FYNE_SCALE=1.5 && fynescope.exe` |
 
+
+---
+
+
+## Next Steps
+
+- **[Demo Mode Overview](Demo-Mode)**: Detailed guide covering MSO digital channel simulation, high-fidelity trigger calculation modes, and RLC filter circuit simulation.
+- **[Generator Control (Demo)](Generator-Control-(Demo))**: Full reference for all software signal generator parameters and sweep behaviors.
+- **[Features and Controls](Features-and-Controls)**: Complete guide to measurement cursors, Time Zoom, FFT f(f) analysis, and export features.
+- **[Trigger Modes](Trigger-Modes)**: In-depth documentation for Advanced, Window, Pulse Width, Runt, and Complex triggers.
