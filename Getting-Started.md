@@ -464,7 +464,7 @@ scp fyne-cross/bin/linux-arm64/fynescope pi@<pi-ip-address>:~/
 
 | Flag | Default | Description |
 |------|---------|-------------|
-| `-demo` | `false` | Run in pure-Go demo mode (no hardware or PicoSDK required) |
+| `-demo` | `false` | Run in demo mode |
 | `-sim` | `false` | Run in C-level mock driver simulator mode (requires `sim` build tag) |
 | `-screensize=SIZE` | `1920x1080` | Set UI resolution layout: `1920x1080`, `1366x768`, `1280x720`, `1024x768` |
 | `-chcount=N` | `2` | Number of analog channels to simulate in demo mode (1–4) |
