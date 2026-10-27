@@ -1366,7 +1366,7 @@ The **`f(f)`** mode executes automated, synchronized stepped frequency sweeps ac
     - Sweep Parameters:
       - `Start`: `100 Hz`
       - `Stop`: `100000 Hz` (100 kHz)
-      - `Pts/dec`: `20`
+      - `Pts/screen`: `100`
 - **Run Phase**:
   1. Click the **Play/Run** button to initiate the automated Bode sweep.
   2. Observe the current frequency readout (`Freq`) stepping across decades.
@@ -1397,7 +1397,7 @@ The **`f(f)`** mode executes automated, synchronized stepped frequency sweeps ac
     - `f(f)` tab.
     - Ch A: Enabled, `Ref` checked.
     - Ch B: Enabled, `Phase` checked.
-    - Sweep Range: `Start`: `10 Hz`, `Stop`: `100000 Hz` (100 kHz), `Pts/dec`: `30`.
+    - Sweep Range: `Start`: `10 Hz`, `Stop`: `100000 Hz` (100 kHz), `Pts/screen`: `100`.
 - **Run Phase**:
   1. Click the **Play/Run** button to start the sweep.
   2. Observe the real-time drawing of the Bode magnitude and phase curves.
@@ -1425,7 +1425,7 @@ The **`f(f)`** mode executes automated, synchronized stepped frequency sweeps ac
     - Demo mode: configure high-pass filter (fc = 1000 Hz) on Channel B.
   - **Oscilloscope Configuration**:
     - `f(f)` tab, Ch A `Ref`, Ch B `Phase`.
-    - Sweep: `Start`: `10 Hz`, `Stop`: `100000 Hz` (100 kHz), `Pts/dec`: `30`.
+    - Sweep: `Start`: `10 Hz`, `Stop`: `100000 Hz` (100 kHz), `Pts/screen`: `100`.
 - **Run Phase**:
   1. Click **Play/Run** to execute the sweep.
   2. Observe magnitude and phase curves across all 4 decades.
@@ -1451,7 +1451,7 @@ The **`f(f)`** mode executes automated, synchronized stepped frequency sweeps ac
     - In demo mode, enable the built-in RLC Band-Pass filter with f0 = 10 kHz, Q = 5.
   - **Oscilloscope Configuration**:
     - `f(f)` tab, Ch A `Ref`, Ch B `Phase`.
-    - Sweep: `Start`: `1000 Hz`, `Stop`: `100000 Hz` (100 kHz), `Pts/dec`: `50` (high density).
+    - Sweep: `Start`: `1000 Hz`, `Stop`: `100000 Hz` (100 kHz), `Pts/screen`: `150` (high density).
 - **Run Phase**:
   1. Start the Bode sweep.
   2. Observe the resonance peak and rapid phase transition around 10 kHz.
@@ -1472,22 +1472,24 @@ The **`f(f)`** mode executes automated, synchronized stepped frequency sweeps ac
 
 ---
 
-#### TC-FF-05: Sweep Resolution & Points per Decade (Pts/dec)
+#### TC-FF-05: Sweep Resolution & Points per Screen (Pts/screen)
 
-*Validates logarithmic frequency step resolution, frequency interpolation, and execution duration.*
+*Validates horizontal frequency step resolution, curve smoothness, and execution duration across adjustable points-per-screen settings (up to 2000 points).*
 
 - **Preparation Phase**:
-  - RC Filter connected (fc = 1 kHz). Scope in `f(f)` mode, span 100 Hz to 10 kHz (2 decades).
+  - RC Filter connected (fc = 1 kHz). Scope in `f(f)` mode, span 100 Hz to 10 kHz.
 - **Run Phase**:
-  1. Set `Pts/dec` display to **`10`**. Execute sweep and note duration (approx. 20 total points).
-  2. Set `Pts/dec` display to **`50`**. Execute sweep and observe curve density (100 total points).
-  3. Compare the visual smoothness of the two plotted curves.
+  1. Set `Pts/screen` display to **`20`**. Execute sweep and note duration (exactly 20 points across the screen/span).
+  2. Set `Pts/screen` display to **`100`**. Execute sweep and observe curve density (100 points across the screen).
+  3. Optionally test higher resolutions such as **`500`** or **`1000`** (configurable up to **`2000`** points).
+  4. Compare the visual smoothness and execution time of the plotted curves.
 - **Evaluation Phase**:
   - **Expected Outcome**:
-    - At `10 Pts/dec`: Sweep finishes very rapidly, but the curve displays visible straight-line segments between discrete frequency points.
-    - At `50 Pts/dec`: Sweep takes proportionally longer, but the magnitude and phase curves are completely smooth and resolve fine curvature near the cutoff point.
+    - At `20 Pts/screen`: Sweep finishes very rapidly, but the curve displays visible straight-line segments between discrete frequency points.
+    - At `100 Pts/screen` and higher: Sweep takes proportionally longer, but magnitude and phase curves are completely smooth and resolve fine curvature near the cutoff point.
+    - Setting defines the total horizontal resolution across the entire screen/sweep span rather than points per decade.
   - **Actual Result**: [ Pass / Fail ]
-  - **Pass Criteria**: Correct proportional scaling of step count and duration; high density eliminates polygonal facets.
+  - **Pass Criteria**: Total sweep points match the configured `Pts/screen` value (adjustable from 5 to 2000); higher resolution eliminates polygonal facets.
 
 ---
 
@@ -1677,7 +1679,7 @@ The **`f(f)`** mode executes automated, synchronized stepped frequency sweeps ac
 | **TC-FF-02**  | 1st-Order Low-Pass Filter Cutoff                      | `f(f)` Bode    | -3dB / Roll-off          | [ ] Ext / [ ] Int |              |           |      |
 | **TC-FF-03**  | High-Pass Filter Characterization                     | `f(f)` Bode    | Phase Lead / Rejection   | [ ] Ext / [ ] Int |              |           |      |
 | **TC-FF-04**  | 2nd-Order RLC Band-Pass Filter                        | `f(f)` Bode    | Resonance / Q / Phase    | [ ] Ext / [ ] Int |              |           |      |
-| **TC-FF-05**  | Sweep Resolution (`Pts/dec`)                          | `f(f)` Bode    | Density / Duration       | [ ] Ext / [ ] Int |              |           |      |
+| **TC-FF-05**  | Sweep Resolution (`Pts/screen`)                       | `f(f)` Bode    | Density / Duration       | [ ] Ext / [ ] Int |              |           |      |
 | **TC-FF-06**  | Cycles / Dwell Tuning                                 | `f(f)` Bode    | Low-Freq Settling        | [ ] Ext / [ ] Int |              |           |      |
 | **TC-FF-07**  | Auto-Ranging (`-ff-auto-range`)                       | `f(f)` Bode    | Dynamic Range Boost      | [ ] Ext / [ ] Int |              |           |      |
 | **TC-FF-08**  | SCPI External Gen vs. Internal AWG                    | `f(f)` Bode    | Generator Dispatch       | [ ] Ext / [ ] Int |              |           |      |

@@ -17,8 +17,12 @@ The main application window organizes display modes into dedicated tabs, accompa
 - **f(f) Bode Plot (Frequency Response Analysis)**: Performs automated frequency sweeps to characterize circuits and filters.
   - Plots amplitude response (gain/attenuation in dB) across frequency for all channels.
   - Optional phase response plotting.
+  - **Pts/screen Control**: Configures horizontal sweep resolution as the total number of measurement points plotted across the screen/sweep span (adjustable from 5 to 2000 points, default 100). Points are distributed across the sweep (logarithmically or linearly) to define the exact curve resolution independent of span width.
+  - **Log / Linear Sweeping & Grids**: Supports both logarithmic and linear frequency sweeps and grid displays. In logarithmic mode, narrow frequency spans automatically render adaptive logarithmic subdivisions and labels. In linear mode, clean adaptive labels with step-matched decimal resolution are rendered.
   - **Cycles Control**: Adjusts the number of cycles evaluated per frequency step (default: 20 cycles) to balance sweep speed against measurement precision.
+  - **Dwell Time (Δt)**: Configures minimum settling time per frequency step.
   - **Auto-Ranging (`-ff-auto-range`)**: When enabled via the command-line flag, the scope automatically scales channel voltage ranges dynamically at each frequency step to maximize ADC dynamic range.
+  - **Signal Source**: Use either the internal AWG or an external SCPI signal generator (`Use External Gen`).
 - **f(v) X-Y Plotting**: Plots one channel against another on orthogonal axes, ideal for analyzing phase shifts, transfer characteristics, and Lissajous figures.
 - **Filters**:
   - **Digital Filters**: Applies real-time digital Low-Pass, High-Pass, Band-Pass, or Band-Stop filters (FIR or IIR) to any channel. Includes **Zero-Phase (FiltFilt)** filtering to eliminate phase distortion.
@@ -89,7 +93,7 @@ Each digital port features an independent hardware voltage threshold comparator:
   - **`f(t)`**: **ΔT** (time difference), **ΔV** (voltage difference), and **ΔF** (equivalent frequency 1/ΔT).
   - **`f(v)`**: Inline **ΔV** on X and Y channel readouts (`ΔV: ...`).
   - **`FFT`**: **ΔF** (frequency difference) and **ΔV** (magnitude difference).
-  - **`f(f)`**: **ΔF** (frequency difference), **Δ** (magnitude gain and phase differences).
+  - **`f(f)`**: **F** and **ΔF** (frequency and frequency difference with dynamic high-resolution decimal precision for Hz, kHz, and MHz), **Δ** (magnitude gain and phase differences).
 - **Deleting Markers**: Hover the mouse over an existing reference marker and press the **Delete** or **Backspace** key on your keyboard to remove it.
 
 ### Trigger Controls

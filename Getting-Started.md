@@ -500,5 +500,5 @@ Adjust the scale of the entire application (fonts, icons, padding) using the `FY
 
 - **[Demo Mode Overview](Demo-Mode)**: Detailed guide covering MSO digital channel simulation, high-fidelity trigger calculation modes, and RLC filter circuit simulation.
 - **[Generator Control (Demo)](Generator-Control-(Demo))**: Full reference for all software signal generator parameters and sweep behaviors.
-- **[Features and Controls](Features-and-Controls)**: Complete guide to measurement cursors, Time Zoom, FFT f(f) analysis, and export features.
+- **[Features and Controls](Features-and-Controls)**: Complete guide to measurement cursors, Time Zoom, FFT, f(f) Bode analysis, and export features.
 - **[Trigger Modes](Trigger-Modes)**: In-depth documentation for Advanced, Window, Pulse Width, Runt, and Complex triggers.
