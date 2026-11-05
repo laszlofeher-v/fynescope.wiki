@@ -246,7 +246,7 @@ Tested on Ubuntu 24.04. Other distributions may require additional setup.
 
 ### 1. Install Prerequisites
 
-**Go 1.27 or later:**  
+**Go 1.25 or later:**  
 Download from [https://go.dev/dl/](https://go.dev/dl/) and follow the [official Linux install instructions](https://go.dev/doc/install).
 
 **System libraries for Fyne (UI):**
@@ -298,7 +298,7 @@ The application supports several build tags:
 |--------|---------|
 | Demo mode (no driver needed) | `go build -tags=demo -o fynescope .` |
 | C-level simulator | `go build -tags=sim -o fynescope .` |
-| Full build with SCPI and hardware support | `go build -tags=scpi -o fynescope .` |
+| Hardware build with SCPI, web and Multiscope support | `go build -tags="scpi,web,multi" -o fynescope .` |
 | Embed version and build date | `go build -ldflags="-X main.GitUUID=$(git rev-parse --short HEAD) -X main.BuildDate=$(date +%Y-%m-%d)" -o fynescope .` |
 
 ### 6. Run
@@ -324,7 +324,7 @@ Tested on Raspberry Pi OS (64-bit / Bookworm).
 
 ### 1. Prerequisites
 
-**Go (1.27 or later):**  
+**Go (1.25 or later):**  
 Raspberry Pi OS default package repositories may provide an older Go release. It is recommended to install the official ARM64 binary:
 
 ```bash
@@ -332,8 +332,8 @@ Raspberry Pi OS default package repositories may provide an older Go release. It
 uname -m
 
 # Download and install Go for ARM64
-wget https://go.dev/dl/go1.27.1.linux-arm64.tar.gz
-sudo rm -rf /usr/local/go && sudo tar -C /usr/local -xzf go1.27.1.linux-arm64.tar.gz
+wget https://go.dev/dl/go1.25.4.linux-arm64.tar.gz
+sudo rm -rf /usr/local/go && sudo tar -C /usr/local -xzf go1.25.4.linux-arm64.tar.gz
 export PATH=$PATH:/usr/local/go/bin
 ```
 
@@ -383,7 +383,7 @@ go mod tidy
 | Target | Command |
 |--------|---------|
 | Demo mode (no hardware/drivers required) | `go build -tags=demo -o fynescope .` |
-| Hardware & SCPI generator support | `go build -tags=scpi -o fynescope .` |
+| Hardware with SCPI, web and Multiscope support | `go build -tags="scpi,web,multi" -o fynescope .` |
 | C-level simulator | `go build -tags=sim -o fynescope .` |
 | Headless server (`fynescope-server`) | `go build -o fynescope-server ./cmd/fynescope-server/` |
 | Embed version and build date | `go build -ldflags="-X main.GitUUID=$(git rev-parse --short HEAD) -X main.BuildDate=$(date +%Y-%m-%d)" -o fynescope .` |
@@ -465,10 +465,10 @@ scp fyne-cross/bin/linux-arm64/fynescope pi@<pi-ip-address>:~/
 | Flag | Default | Description |
 |------|---------|-------------|
 | `-demo` | `false` | Run in demo mode |
-| `-sim` | `false` | Run in C-level mock driver simulator mode (requires `sim` build tag) |
+| `-sim=NAME` | — | Use the C-level mock driver simulator with the given scope name (extended with `SIM`) instead of demo mode (requires `sim` build tag) |
 | `-screensize=SIZE` | `1920x1080` | Set UI resolution layout: `1920x1080`, `1366x768`, `1280x720`, `1024x768` |
-| `-chcount=N` | `2` | Number of analog channels to simulate in demo mode (1–4) |
-| `-extgen` | `false` | Enable external SCPI signal generator tab (requires `scpi` build tag) |
+| `-chcount=N` | `4` | Number of analog channels to simulate in demo mode (1–4) |
+| `-extgen` | `false` | Enable external SCPI signal generator tab (requires `scpi` build tag; not available with `demo`) |
 | `-multi` | `false` | Enable Multiscope multi-instrument networking tab (requires `multi` build tag) |
 | `-gif` | `false` | Enable animated GIF recording toolbar button |
 | `-ff-auto-range` | `false` | Enable auto-ranging during f(f) Bode frequency sweeps |

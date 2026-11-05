@@ -40,7 +40,7 @@ sin(x)/x interpolation, persistence, and an independent **Time Zoom** window for
 - **[Web Server & Voice Control](Web-Server-and-Voice-Control)**: Live MJPEG streaming and hands-free voice control via Web Speech API (`-webport`, `-webport-novoice`).
 - **[Protocol Decoding](Protocol-Decoding)**: Configuring and running UART and SPI bus decoders from analog waveforms.
 - **[Virtual Channels](Virtual-Channels)**: Defining custom math channels using arbitrary mathematical expressions.
-- **[Resolution Increase](Resolution-Increase)**: Enhancing effective bit depth and preventing aliasing using Normal, Average, Decimate, and Envelope Detect (ED) sampling modes.
+- **[Resolution Increase](Resolution-Increase)**: Enhancing effective bit depth and preventing aliasing using Normal, High-Res (Average), Decimate, and Envelope Detect (ED) sampling modes.
 - **[Demo Mode](Demo-Mode)**: Exploring the application without hardware using pure-Go (`-demo`) or C-driver mock (`-sim`) simulation layers.
 - **[Generator Control (Demo)](Generator-Control-(Demo))**: Multi-channel simulated signal generators, noise injection, slew rates, and PRBS patterns.
 - **[Program Structure](Program-Structure)**: High-level architectural breakdown of the GUI presentation layer, control state machine scheduler, generic device interface, and CGo driver bindings.

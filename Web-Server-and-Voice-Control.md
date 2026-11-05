@@ -1,6 +1,6 @@
 # Web Server & Voice Control
 
-When compiled with the `web` build tag (the default in full builds), `fynescope` can stream a live, real-time video feed of the oscilloscope interface to any web browser on your local network using MJPEG. It also features an integrated **Voice Control** interface powered by the browser's Web Speech API for hands-free operation in lab environments.
+When compiled with the opt-in `web` build tag (`go build -tags=web`), `fynescope` can stream a live, real-time video feed of the oscilloscope interface to any web browser on your local network using MJPEG. It also features an integrated **Voice Control** interface powered by the browser's Web Speech API for hands-free operation in lab environments.
 
 > [!NOTE]
 > Looking for programmatic control or data extraction via REST? See the [Remote API](Remote-API) page for documentation on the HTTPS REST API server (`-apiport`).

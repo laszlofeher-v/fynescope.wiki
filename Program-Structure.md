@@ -106,20 +106,20 @@ Contains the CGo bindings that directly interface with the proprietary `libps200
 ```mermaid
 flowchart LR
     Start([go build]) --> CheckTags{Build Tags?}
-    
+
     CheckTags -- "None (Default)" --> LinkDrivers["Link PicoScope C Drivers"]
     LinkDrivers --> NativeBuild["Native Hardware Binary"]
-    
+
     CheckTags -- "-tags=demo" --> ExcludeDrivers["Exclude CGo & Drivers"]
     ExcludeDrivers --> DemoSimulator["Link Pure-Go Simulator"]
     DemoSimulator --> DemoBuild["Hardware-Free Binary"]
-    
+
     CheckTags -- "-tags=sim" --> MockDrivers["Compile C-Level Mocks"]
     MockDrivers --> SimBuild["C-Level Simulator Binary"]
-    
+
     CheckTags -- "-tags=scpi" --> IncludeSCPI["Include SCPI Interface"]
     IncludeSCPI --> SCPIBuild["Binary with External Generator Control"]
-    
+
     CheckTags -- "-tags=web" --> IncludeWeb["Include Web & Voice Server"]
     IncludeWeb --> WebBuild["Binary with Web Streaming & Voice Control"]
 
@@ -127,7 +127,7 @@ flowchart LR
 (no CGo, no drivers)"]
     RemoteGUI --> RemoteBuild["Remote GUI Client Binary"]
 
-    CheckTags -- "server" --> ServerBuild["cmd/fynescope-server
+    CheckTags -- "separate binary (no tag)" --> ServerBuild["cmd/fynescope-server
 (no Fyne, no gui)"]
 ```
 
@@ -136,6 +136,6 @@ flowchart LR
 | *(none)* | Standard production build with native PicoScope hardware support | Go compiler, C compiler (GCC/MinGW), `libps2000a`, `libusb` |
 | `demo` | Standalone simulator build | Standard Go compiler only (pure Go, no C compiler or drivers needed) |
 | `sim` | Driver integration testing via CGo mock functions | Go compiler, C compiler |
-| `scpi` | External SCPI signal generator communication | Included by default in full builds; can be omitted for smaller binary size |
+| `scpi` | External SCPI signal generator communication | Opt-in: add `-tags=scpi` (ignored in `demo` builds) |
 | `web` | Live MJPEG web server and Web Speech API voice control | Standard Go network packages |
 | `remote` | Remote GUI client — full Fyne UI connecting to a `fynescope-server` over TCP; no PicoScope SDK required | Standard Go network packages, Fyne |
