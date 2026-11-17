@@ -36,18 +36,24 @@ go tool pprof fynescope fynescope_0.prof
 All unit tests run entirely using the built-in software simulator and mock drivers. Physical PicoScope hardware is **never required** to run tests.
 
 ```bash
-# Run all unit tests across all packages
-go test -tags=demo ./...
+# Run all unit tests across all packages (uses demo mode for top-level tests)
+go test ./...
 
-# Run tests with verbose output and coverage
+# Explicitly run with demo tag and verbose coverage
 go test -v -tags=demo -cover ./...
+
+# Run top-level smoke, GUI, and functional tests against the simulated 2207BMSO scope
+go test -tags="sim,web" -v -run "TestSmoke|TestGui|TestFunctional" -sim=2207BMSO .
 ```
 
 ---
 
 ## Automated UI Fuzzing (Random Stress Testing)
 
-The top-level `fynescope` package includes a randomized UI fuzzing engine (`Test0` and `Test1`) that simulates rapid, non-deterministic user interactions (clicks, drags, tab switches, scale adjustments, and window resizing) to uncover race conditions, memory leaks, and UI thread deadlocks.
+The top-level `fynescope` package includes a randomized UI fuzzing engine (`TestSimFuzzer`, `Test0`, and `Test1`) that simulates rapid, non-deterministic user interactions (clicks, drags, tab switches, scale adjustments, and window resizing) to uncover race conditions, memory leaks, and UI thread deadlocks.
+
+- **`TestSimFuzzer`**: Runs the fuzzer using the PicoScope software simulator (`-tags="sim,web"`, defaulting to `-sim=2207BMSO`) and explicitly fails if built without `-tags=sim` or if demo mode is active.
+- **`Test0` / `Test1`**: Run with `-sim` (default `2207BMSO`) when built with `-tags="sim,web"`, or in demo mode when built with `-tags="demo,web"`. `Test1` additionally enables the web MJPEG view server on port `8080` by default (overridable via `FUZZER_WEBPORT`).
 
 ### Dynamic Sleep-Time Calibration
 To ensure predictable fuzz testing across diverse hardware (from resource-constrained Raspberry Pi SBCs to multi-core workstations), the fuzzer features **automatic benchmark calibration**:
@@ -55,25 +61,53 @@ To ensure predictable fuzz testing across diverse hardware (from resource-constr
 - The fuzzer dynamically scales event sleep intervals and synchronization delays to match host processing capabilities, preventing event queue overflow while maintaining maximum test throughput.
 
 ### Running the Fuzzer
-To prevent accidental execution during standard continuous integration runs, the fuzzer requires the `FUZZER_COMMIT_ID` environment variable and an explicit timeout:
+By default, fuzzer tests skip short test runs (`-timeout` under **20 minutes** without an explicit duration flag) so standard `go test` runs remain fast:
 
 ```bash
-FUZZER_HOST=0.0.0.0 FUZZER_WEBPORT=8080 FUZZER_COMMIT_ID=$(git rev-parse HEAD) go test -v -tags=demo -run Test0 -timeout 105m
+# Run the simulated 2207BMSO fuzzer for ~105 minutes (default simulator: 2207BMSO)
+go test -tags="sim,web" -v -run TestSimFuzzer -timeout 105m -sim=2207BMSO
+
+# Run a shorter bounded sim fuzzer session using -fuzzduration (or -fuzztime / FUZZER_DURATION)
+go test -tags="sim,web" -v -run TestSimFuzzer -sim=2207BMSO -fuzzduration=30s
+
+# Run with the optional web stream and status server configured
+FUZZER_HOST=0.0.0.0 FUZZER_PORT=20260 FUZZER_WEBPORT=8080 go test -tags="sim,web" -v -run TestSimFuzzer -timeout 105m -sim=2207BMSO
+
+# Legacy demo-mode fuzzer run
+go test -tags="demo,web" -v -run Test0 -timeout 105m
 ```
 
 > [!NOTE]
-> The test suite enforces a strict **minimum duration limit of 20 minutes** for fuzzer tests. If the `-timeout` flag is omitted or set to less than 20 minutes, the test suite will safely skip the long-running fuzzer and execute only the deterministic tests.
+> - `-sim=NAME` (default `2207BMSO`, also configurable via `FUZZER_SIM_NAME`) requires the `sim` build tag. If `-sim` fails to open under `-tags=sim`, the test fails rather than silently falling back to demo mode.
+> - If `FUZZER_COMMIT_ID` is unset when running `go test` directly, the test automatically resolves `git rev-parse HEAD` (falling back to `"unknown"`).
+> - To force execution shorter than the 20-minute `-timeout` threshold, pass `-fuzzduration=<duration>`, `-fuzztime=<duration>`, or set `FUZZER_DURATION=<duration>`.
 
 ### Fuzzer Artifacts & Status Server
-- **Live Status Server**: During execution, the fuzzer runs an embedded HTTP status server. You can monitor elapsed time, remaining duration, total events dispatched, and error count by navigating to `http://localhost:8080` (or your configured `FUZZER_HOST` and `FUZZER_WEBPORT`) in your web browser.
-- **Automated Tarball Reports**: When the fuzzer finishes (or encounters an assertion failure), the run log, active YAML settings, and environment metadata are automatically bundled into a compressed archive:
+- **Live Status & Web View**: During execution, the fuzzer runs an embedded HTTP status server on `FUZZER_HOST:FUZZER_PORT` (defaulting to `127.0.0.1` with an ephemeral port, or `0.0.0.0:20260` when launched via `runtest`) showing elapsed time, remaining duration, dispatched event count, and error count. When built with `web` and `FUZZER_WEBPORT` is set (or running `Test1`), live GUI capture is also served on that port (e.g. `http://localhost:8080`).
+- **Automated Tarball Reports**: Fuzzer runs isolate settings into `scopesettings_fuzzer_<timestamp>.yaml` (preserving `scopesettings.yaml`). When the fuzzer finishes, the run log and fuzzer settings file are bundled into a compressed archive:
   ```text
   fuzzer_report_YYYYMMDDHHMM.tar.gz
   ```
 
-### Using the `runtest` Scripts on Windows
+### Using the `runtest` Scripts
 
-The `runtest.ps1` (PowerShell) and `runtest.bat` (Windows Batch) scripts are helper utilities designed to simplify running the UI fuzzer (`Test0`) with predefined environment variables and build tags. These scripts configure the Go build tags depending on whether you run them in `sim` or `demo` mode.
+The `runtest` (Linux/macOS), `runtest.ps1` (PowerShell), and `runtest.bat` (Windows Batch) helper scripts simplify launching the UI fuzzer with cache cleaning, `FUZZER_PORT=20260`, `FUZZER_HOST=0.0.0.0`, `FUZZER_WEBPORT=8080`, and `FUZZER_COMMIT_ID=$(git rev-parse HEAD)`.
+
+All three scripts default to **`sim` mode (`-tags="sim,web"`) running `TestSimFuzzer -sim=2207BMSO`** with a `105m` timeout, and support switching back to `demo` mode (`-tags="demo,web"` running `Test0`) when `demo` is passed as the first argument.
+
+#### `./runtest` (Linux / macOS)
+
+```bash
+# Default: sim mode (sim,web) running TestSimFuzzer with -sim=2207BMSO
+./runtest
+
+# Explicit simulated scope variant (e.g. 2407B) or short duration
+./runtest sim 2407B
+./runtest -fuzztime=30s
+
+# Legacy demo mode (demo,web running Test0)
+./runtest demo
+```
 
 #### `runtest.ps1` (PowerShell)
 
@@ -83,45 +117,49 @@ The `runtest.ps1` (PowerShell) and `runtest.bat` (Windows Batch) scripts are hel
 ```
 
 **Parameters:**
-* **`-Mode`** (Optional): The testing mode. Determines the Go build tags used.
-  * `"sim"`: Uses tags `sim,web`
-  * *Default / Any other value*: Uses tags `demo,web` (e.g., `"demo"`)
-* **`-SimName`** (Optional): Sets the `FUZZER_SIM_NAME` environment variable.
-* **`-ExtraArgs`** (Optional): Any additional arguments you want to pass directly to the `go test` command.
+* **`-Mode`** (Optional, default `"sim"`): The testing mode (`"sim"` uses `-tags="sim,web"` and runs `TestSimFuzzer`; `"demo"` uses `-tags="demo,web"` and runs `Test0`; any other non-flag value is treated as a simulator name).
+* **`-SimName`** (Optional, default `"2207BMSO"`): Simulated scope name passed to `-sim` and `FUZZER_SIM_NAME` in `sim` mode.
+* **`-ExtraArgs`** (Optional): Additional arguments passed directly to `go test` (e.g. `-fuzztime=30s`, `-race`).
 
 **Examples:**
 ```powershell
-#### Run in default (demo) mode:
+# Run in default sim mode (TestSimFuzzer with -sim=2207BMSO):
 .\runtest.ps1
 
-#### Run in simulation mode with a specific simulator name:
-.\runtest.ps1 -Mode sim -SimName "my_simulator"
+# Run in simulation mode with another simulated scope:
+.\runtest.ps1 -Mode sim -SimName "2407B"
 
-#### Pass extra arguments to go test (e.g., to run the race detector):
-.\runtest.ps1 -Mode demo -SimName "" -race
+# Pass extra arguments to go test (e.g. shorter duration or race detector):
+.\runtest.ps1 -ExtraArgs @("-fuzzduration=30s")
+.\runtest.ps1 -Mode demo -race
 ```
 
 #### `runtest.bat` (Windows Batch)
 
 **Syntax:**
 ```cmd
-runtest.bat [mode] [sim_name] [extra_arg1] [extra_arg2] ...
+runtest.bat [mode_or_sim_name] [sim_name] [extra_arg1] [extra_arg2] ...
 ```
 
 **Parameters:**
-* **`[mode]`** (Optional): The testing mode. 
-  * `sim`: Uses tags `sim,web`
-  * *Default / Any other value*: Uses tags `demo,web`
-* **`[sim_name]`** (Optional): Sets the `FUZZER_SIM_NAME` environment variable.
-* **`[extra_args...]`**: Up to 7 additional arguments passed directly to the `go test` command.
+* **`[mode_or_sim_name]`** (Optional, default `sim` with `2207BMSO`):
+  * `sim`: Uses tags `sim,web`, runs `TestSimFuzzer`, and uses `[sim_name]` (default `2207BMSO`).
+  * `demo`: Uses tags `demo,web` and runs `Test0` in demo mode.
+  * *Any other non-flag value*: Treated as the simulator name under `sim,web`.
+* **`[sim_name]`** (Optional, default `2207BMSO` when `mode` is `sim`): Passed to `-sim` and `FUZZER_SIM_NAME`.
+* **`[extra_args...]`**: Additional arguments passed directly to `go test`.
 
 **Examples:**
 ```cmd
-#### Run in default (demo) mode:
+:: Run in default sim mode (TestSimFuzzer with -sim=2207BMSO):
 runtest.bat
 
-#### Run in simulation mode with a specific simulator name:
-runtest.bat sim simulator
+:: Run in simulation mode with another simulated scope:
+runtest.bat sim 2407B
+
+:: Run a shorter sim fuzzer pass or legacy demo mode:
+runtest.bat -fuzztime=30s
+runtest.bat demo
 ```
 
 ---
@@ -142,7 +180,7 @@ runtest.bat sim simulator
 | `tastybutton/` | Custom button states (hover, pressed, disabled) and vector drawing |
 | `selectscroll/` | Custom scrollable dropdown selector widget |
 | `sliderscroll/` | Custom scrollable slider widget |
-| `fynescope` / `main` | Top-level integration tests, flag parsing, and UI fuzzer |
+| `fynescope` / `main` | Top-level integration tests (`TestSmoke`, `TestGui`, `TestFunctional`), `-sim` flag parsing, and UI fuzzer (`TestSimFuzzer`, `Test0`, `Test1`) |
 
 ---
 
